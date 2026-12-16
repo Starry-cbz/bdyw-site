@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="半吊子运维的折腾记录。记录 Docker 自托管服务的部署过程和踩过的坑，分享 Linux 小服务器上的实用工具。">
+  <meta name="theme-color" content="#f8f8f2">
+  <title>半吊子运维的折腾记录</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23d9f391'/%3E%3Cpath d='m11 14 6 6-6 6m9 0h9' fill='none' stroke='%23202519' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳到正文</a>
+
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m9 0h5"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 4v15m-6-6 6 6 6-6"/></symbol>
+    <symbol id="icon-up" viewBox="0 0 24 24"><path d="M12 20V5m-6 6 6-6 6 6"/></symbol>
+    <symbol id="icon-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 1 1 0-4h12M5 4v14M9 8h6m-6 4h4"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="m12 3 7 3v5c0 4.5-2.7 7.3-7 10-4.3-2.7-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+    <symbol id="icon-inbox" viewBox="0 0 24 24"><path d="M4 13 7 5h10l3 8v5H4zM4 13h5l1 2h4l1-2h5"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 8h8m-8 4h6"/></symbol>
+    <symbol id="icon-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 15l4-4 3 2 5-7"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2"/><path d="M15 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-terminal"/></svg></span>
+        <span>半吊子运维</span>
+      </a>
+      <nav aria-label="主导航">
+        <ul class="nav-list">
+          <li><a href="#tutorials">教程</a></li>
+          <li><a href="#about">关于</a></li>
+          <li><a class="nav-machine" href="#hosting">机器推荐</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <section class="hero" aria-labelledby="site-title">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <p class="hero-label"><span aria-hidden="true"></span>个人技术博客</p>
+          <h1 id="site-title">半吊子运维的<br><span>折腾记录</span></h1>
+          <p class="hero-description">自己折腾服务器，记录部署和踩坑。</p>
+          <a class="button button-primary" href="#tutorials">
+            浏览教程 <svg class="icon" aria-hidden="true"><use href="#icon-down"/></svg>
+          </a>
+        </div>
+
+        <figure class="hero-machine">
+          <div class="machine-grid" aria-hidden="true"></div>
+          <div class="machine-corner" aria-hidden="true"></div>
+          <div class="server-stack" aria-hidden="true">
+            <div class="rack-unit"><div class="rack-front"><span class="rack-vents"></span><span class="rack-ports"></span><span class="rack-light"></span></div></div>
+            <div class="rack-unit"><div class="rack-front"><span class="rack-vents"></span><span class="rack-ports"></span><span class="rack-light"></span></div></div>
+            <div class="rack-unit"><div class="rack-front"><span class="rack-vents"></span><span class="rack-ports"></span><span class="rack-light"></span></div></div>
+          </div>
+          <figcaption><span>小型服务器示意</span><span>2 核 / 2 GB</span></figcaption>
+        </figure>
+      </div>
+
+      <dl class="hero-stats">
+        <div><dt>教程记录</dt><dd><span class="stat-number">08</span> 篇</dd></div>
+        <div><dt>常用工具</dt><dd>Docker <span class="stat-separator">/</span> Linux</dd></div>
+        <div><dt>博客主题</dt><dd>自托管</dd></div>
+      </dl>
+    </section>
+
+    <section class="tutorials" id="tutorials" aria-labelledby="tutorials-title">
+      <div class="section-heading">
+        <div class="section-title">
+          <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg></span>
+          <h2 id="tutorials-title">部署教程</h2>
+        </div>
+        <p class="tutorial-status">文章详情待补</p>
+      </div>
+
+      <div class="article-grid">
+        <article class="article-card palette-green">
+          <a href="#" class="article-link" aria-labelledby="gately-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-shield"/></svg></span><time datetime="2026-12-16">2026-12-16</time></div>
+            <h3 id="gately-title">一个程序顶掉反代、证书、DDNS 和 WAF，我把 Gately 搭起来试了</h3>
+            <p>用一个面板配置反向代理、证书续期和动态域名，再试试内置 WAF。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>反向代理</li><li>WAF</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-blue">
+          <a href="#" class="article-link" aria-labelledby="changedetection-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-activity"/></svg></span><time datetime="2026-12-16">2026-12-16</time></div>
+            <h3 id="changedetection-title">网页一变就通知我，changedetection.io 部署记录</h3>
+            <p>让容器定时检查网页，只在你关心的内容发生变化时发送通知。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>监控</li><li>自托管</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-orange">
+          <a href="#" class="article-link" aria-labelledby="bentopdf-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg></span><time datetime="2026-12-15">2026-12-15</time></div>
+            <h3 id="bentopdf-title">PDF 文件不出浏览器，BentoPDF 本地部署</h3>
+            <p>在浏览器里合并、拆分和压缩 PDF，文件留在自己的设备上。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>PDF</li><li>隐私</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-purple">
+          <a href="#" class="article-link" aria-labelledby="libredesk-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-inbox"/></svg></span><time datetime="2026-12-15">2026-12-15</time></div>
+            <h3 id="libredesk-title">客服消息收进一个收件箱，LibreDesk 部署记录</h3>
+            <p>搭一个自托管的客服收件箱，把收到的邮件集中分配和回复。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>客服</li><li>自托管</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-purple">
+          <a href="#" class="article-link" aria-labelledby="readeck-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bookmark"/></svg></span><time datetime="2026-12-14">2026-12-14</time></div>
+            <h3 id="readeck-title">Pocket 关了之后，我把稍后读搬回了自己服务器（Readeck）</h3>
+            <p>用 Readeck 保存网页正文、整理书签，把稍后读列表留在自己的服务器上。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>稍后读</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-orange">
+          <a href="#" class="article-link" aria-labelledby="memos-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-note"/></svg></span><time datetime="2026-12-14">2026-12-14</time></div>
+            <h3 id="memos-title">碎碎念别再发给文件传输助手了，Memos 部署记录</h3>
+            <p>在自己的服务器上搭一个轻量笔记本，随手存想法、链接和备忘。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>笔记</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-blue">
+          <a href="#" class="article-link" aria-labelledby="panel-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-panel"/></svg></span><span class="date-pending">日期待补</span></div>
+            <h3 id="panel-title">1Panel 部署记录</h3>
+            <p>给 Linux 服务器装个管理面板，用网页查看容器、文件和运行状态。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>面板</li><li>运维</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+
+        <article class="article-card palette-green">
+          <a href="#" class="article-link" aria-labelledby="beszel-title">
+            <div class="card-header"><span class="article-icon"><svg class="icon" aria-hidden="true"><use href="#icon-chart"/></svg></span><span class="date-pending">日期待补</span></div>
+            <h3 id="beszel-title">Beszel 服务器监控部署记录</h3>
+            <p>用轻量的监控面板查看 CPU、内存和容器资源占用。</p>
+            <div class="card-footer"><ul class="tags" aria-label="文章标签"><li>监控</li></ul><svg class="icon card-arrow" aria-hidden="true"><use href="#icon-right"/></svg></div>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">关于我</h2>
+      <p>我用一台 <strong>2 核 2 G</strong> 的小机器跑着多个 Docker 容器。碰到用得顺手的服务，总想试试能不能搬回自己手里。这个博客记下了我是怎么把它们跑起来的，以及出问题时是怎么修的。</p>
+    </section>
+
+    <section class="hosting" id="hosting" aria-labelledby="hosting-title">
+      <div class="hosting-copy">
+        <p class="hosting-label">机器推荐 <span>推广</span></p>
+        <h2 id="hosting-title">雨云服务器</h2>
+        <p>如果刚开始学 Linux 和 Docker，想先跑几个自托管服务，可以看看雨云。多数机器支持 <strong>1 元试用</strong>，到期释放资源后返还积分，按积分计算相当于免费试用。注册优惠和试用规则以雨云页面为准。</p>
+      </div>
+      <div class="hosting-actions">
+        <div class="offer">
+          <div class="offer-details">
+            <p>新用户注册填码可享优惠</p>
+            <code id="offer-code">out</code>
+          </div>
+          <button class="button copy-button" type="button" data-copy-offer hidden>
+            <svg class="icon" aria-hidden="true"><use href="#icon-copy"/></svg>
+            <span data-copy-label>一键复制</span>
+          </button>
+        </div>
+        <p class="copy-status" role="status" data-copy-status></p>
+        <a class="button hosting-link" href="https://www.rainyun.com/out_" target="_blank" rel="noopener noreferrer sponsored" aria-label="前往雨云官网（新窗口打开）">
+          前往雨云官网 <svg class="icon" aria-hidden="true"><use href="#icon-external"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-terminal"/></svg></span><strong>半吊子运维</strong></div>
+        <p>记录自托管服务的部署过程和踩过的坑。</p>
+      </div>
+      <div class="footer-end">
+        <small>© <span data-year>2026</span> 半吊子运维</small>
+        <a class="back-to-top" href="#top" aria-label="返回顶部"><svg class="icon" aria-hidden="true"><use href="#icon-up"/></svg></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
