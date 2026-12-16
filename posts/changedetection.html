@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="定时检查项目发布页和官网公告，用过滤规则只给关心的变化发通知。">
+  <title>不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着 · 半吊子运维</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../index.html">半吊子运维</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <article class="post">
+      <header class="post-header">
+        <h1>不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着</h1>
+        <time class="date" datetime="2026-12-16">2026 年 12 月 16 日</time>
+      </header>
+      <div class="prose">
+<p>有几个页面我是真不想天天打开看：盯着的开源项目发没发新版、某个官网公告栏有没有新通知、想买的东西降价补货没有。收藏夹里存着，想起来刷一下，想不起来就错过。RSS 能解决一部分，可很多页面压根没有 RSS，就是个普通网页。</p>
+<p>changedetection.io 干的就是这件事：你把网址丢给它，它按你设的间隔去抓页面，跟上次的快照逐行比，变了就发通知，还能点进去看具体哪几行变了。GitHub 上3万6千多星，12月11号刚发了0.71.3版，更新一直挺勤。我那台2核2G的机器上本来跑着好几个小服务，顺手又加了它，纯文本抓取不吃资源，跑起来基本没存在感。</p>
+<h2>部署，compose 一份就够</h2>
+<p>官方推荐 Docker，我的目录放在 <code>/opt/changedetection</code>，compose 这么写：</p>
+<pre tabindex="0"><code class="language-yaml">services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:latest
+    container_name: changedetection
+    restart: unless-stopped
+    ports:
+      - &quot;127.0.0.1:5000:5000&quot;
+    volumes:
+      - ./data:/datastore
+    environment:
+      - BASE_URL=https://watch.你的域名
+</code></pre>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/changedetection/data &amp;&amp; cd /opt/changedetection
+docker compose up -d
+docker compose logs -f
+</code></pre>
+<p>端口我只绑了本机，没直接把5000扔公网。原因很实在：这玩意默认没有密码，谁打开谁就能改你的监控列表。先在本机或内网打开页面，进设置里把访问密码设上，再挂域名走 HTTPS（下面说），顺序别反了。<code>BASE_URL</code> 是通知里附带链接用的，填你最终访问的域名，不然通知点开是个内网地址。</p>
+<p>不想用 Docker 的话它也有 pip 包，我这次试的就是这种。建个 venv 装上，数据目录单独放：</p>
+<pre tabindex="0"><code class="language-bash">python3 -m venv venv
+./venv/bin/pip install changedetection.io==0.71.3
+./venv/bin/changedetection.io -h 127.0.0.1 -p 5123 -d ./data
+</code></pre>
+<p>我这台机器5000端口被别的服务占着，所以用了5123，读者自己装默认5000就行。长期跑别让它挂在终端里，用 systemd 写个 unit 把上面那行命令托管起来，开机自启、挂了自动拉起。装完 curl 探一下返回200，版本也对得上：</p>
+<p class="figure-note">图示（原稿截图）：部署验证</p>
+<p>数据目录才488K，监控列表、历史快照、通知配置全在里面，这点后面备份时会很省心。</p>
+<h2>加监控，先想清楚盯什么</h2>
+<p>打开首页，顶部输入框贴网址、选个分组就能加。界面有中文，浏览器语言是中文的话自动就是中文。我加了几个：两个开源项目的 releases 页、Python 下载页、Node.js 发布公告，分组分成「开源项目」和「公告」。自带还预置了 Hacker News 和它自己的更新日志，我没删，正好拿来试手。</p>
+<p class="figure-note">图示（原稿截图）：监控列表</p>
+<p>间隔别一上来就设5分钟。发布页一天变一次都算勤快的，我设的6小时到1天；公告类3到12小时。刷太勤除了给人家服务器添堵，还容易被限流封 IP，检查失败了它会标红，反而看不清真变化。</p>
+<p>真正决定这东西好不好用的，是编辑页里的过滤。整页监控对新闻站那种页面就是灾难——Hacker News 我才检查两次，差异页里红红绿绿一大片，全是点赞数和评论数在涨：</p>
+<p class="figure-note">图示（原稿截图）：差异视图</p>
+<p>所以盯价格、盯补货、盯公告标题这种，一定要用 CSS 选择器或 XPath 把范围缩到那一小块，只比那块的文字。编辑页里有可视化选取，点一下页面元素就能生成选择器，不用自己手写。还有「忽略文本」「触发词」两个选项也常用：页面上天天变的日期、访问量加进忽略，公告页只在出现「报名」「公示」这类词时才通知，噪音一下就少了。盯商品页的还有专门的价格/库存模式，能识别页面里的结构化价格数据，降价幅度、是否有货直接显示在列表上，这个我没合适的商品页试，就不瞎吹了。</p>
+<p>有一类页面要注意：内容靠 JS 渲染的，纯文本抓取抓不到。这时要再起一个官方的浏览器容器 <code>dgtlmoon/sockpuppetbrowser</code>，在 compose 里给主服务加环境变量 <code>PLAYWRIGHT_DRIVER_URL=ws://browser-chrome:3000</code> 指过去。内存占用会上去一截，我盯的都是发布页和公告，文本抓取够用，就没加。真要盯电商商品页，多半得加上。</p>
+<h2>通知走 Apprise，渠道多得离谱</h2>
+<p>光发现变化没用，得能喊到我。它的通知走 Apprise，设置页里能搜140多个服务，邮件、Telegram、企业微信、钉钉、ntfy 都在里面，填一行 URL 就算配好。我图省事配了个 ntfy，手机装个 App 订阅同一个 topic 就能收：</p>
+<p class="figure-note">图示（原稿截图）：通知设置</p>
+<p>不想装新 App 的，邮件最稳，格式大概是 <code>mailtos://账号:密码@smtp.你的邮箱域名?to=收件地址</code>；Telegram 是 <code>tgram://机器人token/聊天ID</code>。配完点「发送测试通知」先验证一遍，别等真变化了才发现通知发不出去。通知可以全局配一份，也可以按分组、按单个监控项分别配，比如公告类发邮件留底、补货的走手机推送。通知正文模板也能改，默认就带变化前后的片段，够用了。</p>
+<p>挂域名还是 Caddy 老配方：</p>
+<pre tabindex="0"><code>watch.你的域名 {
+    reverse_proxy 127.0.0.1:5000
+}
+</code></pre>
+<p>证书自动签，前面 compose 里端口只绑本机、外面只走443，再加上前面设的访问密码，这套就完整了。pip 方式同理，把反代目标换成5123。</p>
+<p>备份没什么好说的，整个 <code>data</code> 目录打包带走，恢复时放回去启动就行。快照攒久了会慢慢变大，设置里能限制每个监控保留的历史份数，盯新闻站那种高频变的建议设上。升级的话 compose 拉新镜像重建容器，数据目录不动，它自己会迁移。</p>
+<p>这种小工具最怕搭完吃灰，先想好你要盯哪几个页面，再动手不迟。</p>
+      </div>
+      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
+    </article>
+    <nav class="post-nav" aria-label="相邻文章">
+      <ul role="list">
+        <li>
+          <span>上一篇</span>
+          <a href="gately.html" rel="prev">一个程序顶掉反代、证书、DDNS 和 WAF，我把 Gately 搭起来试了</a>
+        </li>
+        <li>
+          <span>下一篇</span>
+          <a href="bentopdf.html" rel="next">合同 PDF 不敢往在线网站传，我在自己服务器搭了 BentoPDF</a>
+        </li>
+      </ul>
+      <p class="back-home"><a href="../index.html">返回首页</a></p>
+    </nav>
+  </main>
+  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+</body>
+</html>

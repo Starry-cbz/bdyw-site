@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="配置 Beszel Hub 和 Agent，用资源曲线排查卡顿，再把告警发到手机。">
+  <title>服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清 · 半吊子运维</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../index.html">半吊子运维</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <article class="post">
+      <header class="post-header">
+        <h1>服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清</h1>
+        <time class="date" datetime="2026-12">2026 年 12 月</time>
+      </header>
+      <div class="prose">
+<p>我那台2核2G的机器上跑着好几个容器，平时没事，一到半夜就有人喊卡。以前排查全靠 SSH 上去敲 top，敲完只看到当下这一秒，昨晚三点到底是哪个进程把内存吃满的，根本查不到。</p>
+<p>后来换了 Beszel，一个开源的服务器监控，Hub 加 Agent 两个二进制文件，装完打开网页，CPU、内存、磁盘、网络、负载全是曲线，还能设阈值告警。界面有简体中文，这点对我这种懒得看英文文档的人很友好。这篇把安装、加机器、告警、反代一次写全，照着抄大概十几分钟。</p>
+<h2>先把 Hub 跑起来</h2>
+<p>准备一台 Linux 服务器就行，Hub 本身很轻，1核1G都够，它只是收数据画图。被监控的机器装 Agent，两个可以是同一台，也可以 Hub 放一台、Agent 分散到其他机器，我就是主服务器上两个都装，顺带监控另外两台小鸡。</p>
+<p>我习惯二进制部署，不想再为一个监控多维护一套容器。去 GitHub 的 beszel 仓库 Releases 页下对应架构的包，x86 机器下 <code>beszel_linux_amd64.tar.gz</code>，ARM 机器换 arm64 那个，别下错，下错了运行直接报 exec format error，我第一次就干过这事。</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/beszel &amp;&amp; cd /opt/beszel
+curl -L -o beszel.tar.gz https://github.com/henrygd/beszel/releases/latest/download/beszel_linux_amd64.tar.gz
+tar xzf beszel.tar.gz
+./beszel -v
+</code></pre>
+<p>能打出版本号就说明包没下错。我装的时候是 0.21.2。</p>
+<p>直接前台跑 <code>./beszel serve</code> 也能用，但 SSH 一断就没了，必须做成 systemd 服务。新建 <code>/etc/systemd/system/beszel.service</code>：</p>
+<pre tabindex="0"><code class="language-ini">[Unit]
+Description=Beszel Hub
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/beszel
+ExecStart=/opt/beszel/beszel serve --http 0.0.0.0:18099
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>端口我改成了18099，默认8090也行，看你机器上哪个空着。数据文件默认生成在工作目录的 beszel_data 里，备份的时候把整个 /opt/beszel 打包走就行，这点比一堆散落在各处的数据目录省心。</p>
+<pre tabindex="0"><code class="language-bash">systemctl daemon-reload
+systemctl enable --now beszel
+curl -s http://127.0.0.1:18099/api/health
+ss -tlnp | grep 18099
+</code></pre>
+<p>curl 返回 <code>{&quot;message&quot;:&quot;API is healthy.&quot;,&quot;code&quot;:200}</code> 就是起来了。</p>
+<p class="figure-note">图示（原稿截图）：终端里验证 Hub 已经跑起来</p>
+<p>云服务器记得去控制台安全组放行18099，或者后面套反代就只放行443。浏览器打开 <code>http://服务器IP:18099</code>，第一次访问会让你创建管理员账户，邮箱密码自己设，密码存密码管理器里。</p>
+<p class="figure-note">图示（原稿截图）：首次打开创建管理员账户</p>
+<h2>加机器：Agent 那边一条命令</h2>
+<p>登录进来是空列表，点右上角「添加系统」，弹窗里会给你公钥和令牌，还有 Docker 和二进制两种装法。我选二进制，在被监控的机器上同样下 Agent 的包：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/beszel-agent &amp;&amp; cd /opt/beszel-agent
+curl -L -o agent.tar.gz https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_linux_amd64.tar.gz
+tar xzf agent.tar.gz
+</code></pre>
+<p>然后把弹窗里的公钥抄下来，Agent 靠这个公钥认 Hub，相当于只接受你这台 Hub 来拉数据。同样写个 systemd 服务 <code>/etc/systemd/system/beszel-agent.service</code>：</p>
+<pre tabindex="0"><code class="language-ini">[Unit]
+Description=Beszel Agent
+After=network.target
+
+[Service]
+ExecStart=/opt/beszel-agent/beszel-agent -l 45876 -k &quot;ssh-ed25519 AAAA...换成弹窗里那串公钥&quot;
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>45876是弹窗里给的默认端口，可以改，但要和弹窗里填的一致。Agent 这边也要放行这个端口，不过只放行 Hub 那台机器的 IP 就够了，别对全网开。</p>
+<pre tabindex="0"><code class="language-bash">systemctl daemon-reload
+systemctl enable --now beszel-agent
+</code></pre>
+<p>回到 Hub 弹窗，名称随便起，我写的「主服务器」，主机/IP 填 Agent 机器的 IP，端口45876，点添加系统。</p>
+<p class="figure-note">图示（原稿截图）：添加系统弹窗，公钥和令牌别发给别人</p>
+<p>等个十几秒，列表里就出现这台机器了，CPU、内存、磁盘、负载、网络、运行时间一排数据，绿点是在线。</p>
+<p class="figure-note">图示（原稿截图）：所有机器一排看完</p>
+<p>点进去是详情页，CPU 和内存的曲线、磁盘使用、I/O、网络流量都有，右上角能切1小时、12小时、24小时这些时间段。昨晚三点卡的那次，就是在这里看到内存曲线在三点整顶到头，顺着时间去翻那个点的日志，一下就定位到了。</p>
+<p class="figure-note">图示（原稿截图）：详情页看曲线定位问题时间点</p>
+<p>有个细节我挺喜欢：它还能看 Docker 容器的资源占用，顶部有容器入口，哪个容器在吃 CPU 不用再 docker stats 一行行对。温度、电池、Wi-Fi 这些是给树莓派和笔记本准备的，云服务器上没有就空着，不用管。</p>
+<h2>告警和反代，别裸奔</h2>
+<p>光看图还得人盯着，告警得配上。在系统列表里点铃铛图标可以给每台机器建告警规则，比如 CPU 超过90%持续几分钟、内存超过85%、磁盘超过80%、机器离线，触发了就发通知。通知方式在设置里配，支持邮件和 Webhook 推送，Webhook 走的是 Shoutrrr，常见的推送服务基本都能接，我接的是手机上的推送，半夜机器离线手机会响，这个确实救过我一次。</p>
+<p class="figure-note">图示（原稿截图）：通知设置，邮件和 Webhook 都能配</p>
+<p>还有静默时间，维护窗口提前设好，免得自己重启机器还被自己吵醒。</p>
+<p>最后说反代。18099直接挂公网是 HTTP，登录密码明文传输，长期用必须套 HTTPS。有域名的话用 Caddy 两行搞定，证书自动申请：</p>
+<pre tabindex="0"><code class="language-text">beszel.你的域名.cn {
+    reverse_proxy 127.0.0.1:18099
+}
+</code></pre>
+<p>套完反代，安全组里把18099的公网放行关掉，只留443。Agent 的45876端口同理，只允许 Hub 的 IP 访问。没域名的就把18099的来源限制成你家宽带的 IP，至少别全网敞开。</p>
+<p>几个容易踩的坑顺手记一下。Agent 加不进来，先看端口通不通，十有八九是安全组没放行；公钥抄的时候别漏了 ssh-ed25519 这个前缀，整串都要；Hub 和 Agent 版本尽量保持一致，升级的时候两个一起升，Agent 有 update 命令能自升级。数据保留时长默认够用，磁盘小的机器可以在设置里调短一点。</p>
+<p>监控这东西早装早省心，等机器半夜挂了再想起来装，曲线里可没有昨晚的数据。</p>
+      </div>
+      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
+    </article>
+    <nav class="post-nav" aria-label="相邻文章">
+      <ul role="list">
+        <li>
+          <span>上一篇</span>
+          <a href="1panel.html" rel="prev">宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用</a>
+        </li>
+      </ul>
+      <p class="back-home"><a href="../index.html">返回首页</a></p>
+    </nav>
+  </main>
+  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+</body>
+</html>

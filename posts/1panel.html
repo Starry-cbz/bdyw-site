@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="从安装 1Panel、配置面板访问权限，到装好第一个应用并设置定时备份。">
+  <title>宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用 · 半吊子运维</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../index.html">半吊子运维</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <article class="post">
+      <header class="post-header">
+        <h1>宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用</h1>
+        <time class="date" datetime="2026-12">2026 年 12 月</time>
+      </header>
+      <div class="prose">
+<p>我那台2核2G的服务器以前装的宝塔，面板本身就吃掉一大块内存，广告还多，功能用不上的占一大半。后来换成 1Panel，国产开源的 Linux 运维面板，界面干净，应用商店一键装 Docker 应用，网站、数据库、容器、计划任务都在一个面板里管。这篇从准备服务器开始，一步一步走完安装、登录、安全设置，再到装好第一个应用，新手照着抄就行。</p>
+<h2>一、准备工作</h2>
+<p>需要一台 Linux 服务器，Ubuntu、Debian、CentOS、Rocky 都行，配置1核1G起步，面板本身很轻量。我这台2核2G跑着面板加几个容器还很宽裕，预算有限的话1核2G也完全够用。</p>
+<p>系统建议选 Ubuntu 22.04 或 24.04，教程和报错信息网上最多。服务器如果是刚开的，什么都不用装，Docker 安装脚本会自动装好。手里只有 Windows 电脑也没关系，SSH 工具用系统自带的终端或者 FinalShell、Xshell 都可以。</p>
+<p>还有一个容易忘的：云服务器有安全组（防火墙），面板端口装完要去控制台放行，不然浏览器打不开。先记着这事，装完我再提醒。</p>
+<h2>二、一行命令安装</h2>
+<p>SSH 登录服务器，先切到 root 或者用 sudo，执行官方安装脚本：</p>
+<pre tabindex="0"><code class="language-bash">curl -sSL https://resource.fit2cloud.com/1panel/package/quick_start.sh -o quick_start.sh &amp;&amp; sudo bash quick_start.sh
+</code></pre>
+<p>脚本跑起来之后会依次问你几个问题，新手一路回车用默认值就行，我逐个说一下每个选项是干嘛的：</p>
+<p>安装目录默认 /opt，面板数据和应用数据都放这里，磁盘空间够就别改。面板端口默认随机生成一个高位端口，比如 18080 这种，别改成 80、8888 这种常见端口，随机端口能挡掉大部分扫描。面板账号默认随机生成，密码也随机生成，脚本最后会把访问地址、账号、密码整整齐齐打印出来。</p>
+<p>整个安装过程主要是下载 Docker 和面板包，国内机器速度还可以，我这边大概三四分钟装完。中间如果卡在拉取 Docker 镜像那一步，多半是网络问题，等几分钟或者重跑一次脚本就行，它会接着装。</p>
+<p>装完的输出长这样（数字是示例）：</p>
+<pre tabindex="0"><code class="language-text">1Panel 服务已启动
+面板访问地址: http://服务器IP:18080/panel
+面板用户: admin
+面板密码: xxxxxxxx
+</code></pre>
+<p class="figure-note">图示（原稿截图）：安装过程</p>
+<p>注意地址后面那串安全入口（示例里是 panel，实际是随机字符），相当于多一层门禁，不知道入口连登录页都看不到。这个地址和密码先存到密码管理器里，别只留在终端滚动记录里，关掉窗口就找不回来了，当然真忘了后面有找回命令。</p>
+<h2>三、放行端口</h2>
+<p>浏览器打不开面板，十有八九是端口没放行。去云服务器控制台找到安全组（有的叫防火墙），添加一条入站规则：协议 TCP，端口填安装时生成的面板端口，来源先填 0.0.0.0/0 能打开再说，后面做安全加固时再收紧。</p>
+<p>服务器本机如果开了 ufw 或者 firewalld，也要放行：</p>
+<pre tabindex="0"><code class="language-bash">sudo ufw allow 18080/tcp
+</code></pre>
+<p>端口号换成你自己的。</p>
+<h2>四、首次登录</h2>
+<p>浏览器打开面板地址，输入账号密码，勾上同意协议，点登录。</p>
+<p class="figure-note">图示（原稿截图）：登录页</p>
+<p>进来先别急着装东西，先去左侧「面板设置」把面板密码改成自己的，随机生成的太长记不住，改完存密码管理器。面板用户也可以顺手改掉，默认的 admin 太好猜。</p>
+<p>概览页能看到 CPU、内存、负载、磁盘的实时状态，还有网站、数据库、已安装应用的数量统计。半夜服务器报警，先打开这里看一眼，基本能判断是哪个容器在吃资源。</p>
+<p class="figure-note">图示（原稿截图）：概览</p>
+<h2>五、安全设置</h2>
+<p class="figure-note">图示（原稿截图）：面板设置</p>
+<p>面板设置里几个建议改的，逐个说：</p>
+<p>面板用户和密码改成自己的，上面说过了。安全入口保持开启，别为了方便关掉，入口字符串可以改成自己记得住的。超时时间默认86400秒，也就是一整天不操作才退出，太长了，我改成了3600，离开一小时自动退出。面板别名随便改，不影响使用。</p>
+<p class="figure-note">图示（原稿截图）：安全设置</p>
+<p>面板设置切到「安全」页签，面板端口、安全入口、授权 IP、域名绑定、面板 SSL 都在这里。授权 IP 填上自己家的 IP，别人连登录页都打不开；有域名的话打开面板 SSL 就能用 HTTPS 访问。</p>
+<p>面板本身是 HTTP 访问，密码在网络上是明文传输的，公网长期用建议套一层 HTTPS：有域名的话，在面板「网站」里建一个反向代理站点指向面板端口，申请免费证书就行；没域名就把安全组里放行的来源改成只允许自己家的 IP，别人连端口都摸不到。两个办法选一个，别裸奔。</p>
+<h2>六、应用商店装第一个应用</h2>
+<p>1Panel 最省事的是应用商店，WordPress、Halo、Alist、MySQL、Redis、Vaultwarden 这些常用应用点一下就装，参数填好它自动拉镜像、建容器、配好端口，不用自己写 docker-compose。</p>
+<p>拿装 Halo 博客举例，流程是这样的：左侧「应用商店」搜索 Halo，点安装，弹出表单让你填应用名称、端口、数据库类型。端口默认8090，没被占用就别改；数据库选内置的 H2 最省事，数据量大了再换 MySQL。点确认，等它拉完镜像，状态变成已启动，就能用 <code>http://服务器IP:8090</code> 打开博客了。同样记得去安全组放行8090端口。</p>
+<p>装应用前留意端口占用，商店里每个应用会标默认端口，和已有服务冲突就改一个。应用数据都挂在 /opt/1panel/apps 目录下，备份的时候打包这个目录就行。升级也在商店里点一下，升级前面板会自动备份，翻车了能回滚。</p>
+<p>自己写好的 docker-compose 也不用扔，左侧「容器」里有编排功能，粘贴进去就能跑，和商店装的应用统一管理。容器日志、终端、资源占用都在面板里看，不用再 SSH 进去敲 docker logs。</p>
+<h2>七、计划任务和备份</h2>
+<p class="figure-note">图示（原稿截图）：计划任务</p>
+<p>左侧「计划任务」可以定时备份网站、数据库和应用目录，还能推送到对象存储或者 WebDAV。我的设置是每天凌晨备份一次应用目录，保留7份。服务器这东西，平时不用备份，出事的时候没备份就是灾难，这个功能建议装好面板第一天就配上。</p>
+<p class="figure-note">图示（原稿截图）：工具箱</p>
+<p>工具箱里还有几个实用功能：Swap 设置（小内存机器加1G Swap 能救命）、Fail2ban 防 SSH 爆破、缓存清理、进程守护。1核1G的机器装完面板先去工具箱把 Swap 打开，装应用的时候不容易被系统杀进程。</p>
+<h2>八、常用命令</h2>
+<p>面板偶尔抽风或者密码忘了，SSH 里用 1pctl 管理：</p>
+<pre tabindex="0"><code class="language-bash">1pctl status            # 查看面板状态
+1pctl restart           # 重启面板
+1pctl user-info         # 查看面板地址和账号
+1pctl update password   # 重置面板密码
+1pctl update port       # 修改面板端口
+</code></pre>
+<p>面板升级在界面右下角有更新提示，点一下自动升级，升级前它会自己备份。卸载的话执行 <code>1pctl uninstall</code>，会问你要不要保留数据。</p>
+<h2>九、常见问题</h2>
+<p>装完打不开面板：先查安全组放行了没有，再 SSH 里 <code>1pctl status</code> 看面板是不是在运行，最后确认地址里的安全入口没抄错。</p>
+<p>应用商店列表是空的：点右上角「更新应用列表」手动同步一次，服务器网络到不了官方源的话多试两次。</p>
+<p>装应用卡在拉取镜像：国内拉 Docker Hub 经常慢，面板「容器-配置」里可以设置镜像加速地址，填一个可用的加速源再重试。</p>
+<p>内存占用高：概览页看是哪个容器吃的，数据库类应用最吃内存，1G内存的机器别同时跑 MySQL 和一堆应用，Swap 打开能缓解。</p>
+<h2>小结</h2>
+<p>1Panel 适合不想记一堆 Docker 命令、又嫌宝塔臃肿的人。面板轻量、应用商店齐全、备份恢复都在界面里完成，我这台机器换过来之后就没再 SSH 手敲 compose 了。</p>
+      </div>
+      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
+    </article>
+    <nav class="post-nav" aria-label="相邻文章">
+      <ul role="list">
+        <li>
+          <span>上一篇</span>
+          <a href="memos.html" rel="prev">碎碎念别再发给文件传输助手了，Memos 部署记录</a>
+        </li>
+        <li>
+          <span>下一篇</span>
+          <a href="beszel.html" rel="next">服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清</a>
+        </li>
+      </ul>
+      <p class="back-home"><a href="../index.html">返回首页</a></p>
+    </nav>
+  </main>
+  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+</body>
+</html>

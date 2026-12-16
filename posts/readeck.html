@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用 Readeck 保存网页正文，接上浏览器扩展，书签、划线和阅读进度都留在自己的服务器上。">
+  <title>Pocket 关了之后，我把稍后读搬回了自己服务器 · 半吊子运维</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header wrap">
+    <a class="brand" href="../index.html">半吊子运维</a>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a href="../about.html">关于</a>
+    </nav>
+  </header>
+  <main class="wrap" id="main" tabindex="-1">
+    <article class="post">
+      <header class="post-header">
+        <h1>Pocket 关了之后，我把稍后读搬回了自己服务器</h1>
+        <time class="date" datetime="2026-12-14">2026 年 12 月 14 日</time>
+      </header>
+      <div class="prose">
+<p>收藏夹里存了几百篇文章，真回头看的没几篇，这个我认。但存这个动作本身不能没有，看到长文先存下来、晚上慢慢看，已经是习惯了。Pocket 关停那阵子我才发现，习惯押在别人服务上有多被动，导出链接、找替代品，折腾了好几天。</p>
+<p>最后换的是 Readeck，开源的稍后读，单个二进制文件，数据存本地 SQLite，不用单独配数据库。我那台2核2G的机器上本来就跑着好几个小服务，Readeck 塞进去几乎没感觉，内存占用小得可以忽略。这篇把部署完整走一遍，照着抄十几分钟的事。</p>
+<h2>下载，就一个文件</h2>
+<p>服务器是 Ubuntu 24.04。Readeck 不依赖 Docker，x86_64 和 ARM64 都有对应包，直接拉二进制：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/readeck/data &amp;&amp; cd /opt/readeck
+curl -L -o readeck https://codeberg.org/readeck/readeck/releases/download/0.22.2/readeck-0.22.2-linux-amd64
+chmod +x readeck
+./readeck version
+</code></pre>
+<p>版本号以官网最新为准，别照抄我这串 0.22.2，过几个月肯定又更新了。能输出版本号，说明二进制没问题。</p>
+<p>配置我习惯写文件，不用一长串环境变量，<code>config.toml</code> 就这么几行：</p>
+<pre tabindex="0"><code class="language-toml">[main]
+data_directory = &quot;/opt/readeck/data&quot;
+
+[server]
+host = &quot;127.0.0.1&quot;
+port = 8000
+</code></pre>
+<p>只监听本机8000端口，公网访问走后面的反代，别图省事直接把8000暴露出去，带账号的服务明文挂公网，密码等于裸奔。</p>
+<h2>systemd 托管，别裸跑</h2>
+<p>二进制直接 <code>./readeck serve</code> 也能跑，但关了终端就没了，重启机器也不会自己回来。写个服务文件 <code>/etc/systemd/system/readeck.service</code>：</p>
+<pre tabindex="0"><code class="language-ini">[Unit]
+Description=Readeck
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/readeck
+ExecStart=/opt/readeck/readeck serve -config /opt/readeck/config.toml
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>然后 <code>systemctl daemon-reload &amp;&amp; systemctl enable --now readeck</code>，起来之后我习惯 curl 探一下，本机访问返回303跳登录页，就是活着的：</p>
+<p class="figure-note">图示（原稿截图）：部署验证</p>
+<p>第一次打开会让你建管理员账号，界面有中文，跟着向导走完就能存文章了。未读列表长这样，卡片式，存的时候正文会被抓下来排成干净的阅读版式，广告弹窗全没了：</p>
+<p class="figure-note">图示（原稿截图）：未读列表</p>
+<h2>存文章靠扩展，这步别漏</h2>
+<p>光有服务端不够，存文章主要靠浏览器扩展。Chrome 和 Firefox 商店搜 Readeck 都有官方的，装好填上自己服务器地址和账号，看到长文点一下图标就存进来了，也能只存选中的一段。我一开始没装扩展，手动复制链接往里贴，贴了两天就烦了，装上之后才是真的顺手。</p>
+<p>标签在保存时就能打，我打得随手，周刊、菜谱、自托管这些，少数几条忘了打也无所谓，搜索是全文搜索，记得文章里提过哪个词就能捞回来：</p>
+<p class="figure-note">图示（原稿截图）：标签</p>
+<p>读长文时选中一段话就能高亮，之后在高亮页集中看，写东西找素材的时候翻一翻，比回原文里捞快得多。读到一半关掉，下次打开进度还在，这点对长文太重要，以前用浏览器收藏夹，读到哪全靠记性：</p>
+<p class="figure-note">图示（原稿截图）：划线高亮</p>
+<p>手机上不用装客户端，浏览器打开加到主屏幕就行，界面适配得不错，通勤路上清一两篇短的刚好：</p>
+<p class="figure-note">图示（原稿截图）：手机上打开</p>
+<p>阅读界面本身没什么花哨的，就是干净。字号、行距、主题都能调，我习惯调大一号字、开深色，晚上看不刺眼。读完的文章归档掉，未读列表保持清爽，不然存几百篇全堆在未读里，看着就没动力清，跟收藏夹吃灰是一个下场。收藏和归档是分开的，真正想留的点个收藏，归档了也能在收藏里找到。</p>
+<p>导出也给了，设置里能把书签导成文件。自己搭的东西还有导出，这个态度我挺喜欢，数据进得来也出得去，不绑架你。</p>
+<h2>反代上 HTTPS</h2>
+<p>前面说了只监听本机，公网走反代。我用 Caddy，配置就几行，证书自动签：</p>
+<pre tabindex="0"><code>read.你的域名 {
+    reverse_proxy 127.0.0.1:8000
+}
+</code></pre>
+<p>域名解析到服务器，Caddy 重载一下就能用 https 访问了。Nginx 也一样，原理相同，看你机器上现成装的是哪个，别为了一个服务再装一套。</p>
+<h2>备份和几个小提醒</h2>
+<p>数据全在 <code>/opt/readeck/data</code> 里，SQLite 文件加上抓下来的图片，我这用了段时间也就几百兆。每周自动把这个目录同步一份到本地，换机器的时候目录拷过去、二进制放好，收藏、划线、进度全都在，不用再经历一次服务关停对着导出链接发愁。</p>
+<p>抓取成功率不是百分之百，有些排版花哨的站点会抓错段落，个别公众号文章容易翻车，抓错了点原链接回去看就行。它没有离线 App，地铁里没信号就只能干瞪眼，这点确实不如以前的 Pocket，但数据在自己手里，对我更重要。</p>
+      </div>
+      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
+    </article>
+    <nav class="post-nav" aria-label="相邻文章">
+      <ul role="list">
+        <li>
+          <span>上一篇</span>
+          <a href="libredesk.html" rel="prev">客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了</a>
+        </li>
+        <li>
+          <span>下一篇</span>
+          <a href="memos.html" rel="next">碎碎念别再发给文件传输助手了，Memos 部署记录</a>
+        </li>
+      </ul>
+      <p class="back-home"><a href="../index.html">返回首页</a></p>
+    </nav>
+  </main>
+  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+</body>
+</html>
