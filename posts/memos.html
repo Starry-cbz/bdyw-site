@@ -22,6 +22,7 @@
         <h1>碎碎念别再发给文件传输助手了，Memos 部署记录</h1>
         <time class="date" datetime="2026-12-14">2026 年 12 月 14 日</time>
       </header>
+      <img class="post-cover" src="../images/covers/memos.webp" alt="" width="1200" height="800" decoding="async">
       <div class="prose">
 <p>我的文件传输助手里全是这种东西：一个链接、一句没头没尾的话、半夜想到的点子。发的时候觉得回头会看，真要找的时候往上翻半天，翻到了也想不起来当时为什么发。</p>
 <p>后来换了 Memos，开源备忘录，像发微博一样一条一条记，数据存在自己的服务器上。先说清楚它不适合谁：它没有文件夹、没有多级目录，习惯把笔记分门别类的人会觉得乱，什么都堆在一条时间线里。但我记的本来就是碎片，肠粉店搬走了、键盘太吵这种事，为它建个文件夹纯属自找麻烦，写完点保存、回头靠标签和搜索捞，对我够了。</p>
@@ -31,16 +32,36 @@
 <pre tabindex="0"><code class="language-bash">docker run -d --name memos --restart unless-stopped -p 5230:5230 -v ~/.memos:/var/opt/memos neosmemo/memos:stable
 </code></pre>
 <p>还没装 Docker 的先 <code>curl -fsSL https://get.docker.com | bash</code>，装完再跑上面那条。镜像不大，拉取没等多久。跑起来之后探一下健康检查，返回 Service ready 就是活着的：</p>
-<p class="figure-note">图示（原稿截图）：部署验证</p>
+<figure>
+  <a href="../images/memos/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="../images/memos/img-install.webp" alt="部署验证" width="1180" height="221" loading="lazy" decoding="async">
+  </a>
+  <figcaption>部署验证</figcaption>
+</figure>
 <p>浏览器打开 <code>http://你的服务器IP:5230</code>，第一次进来是初始化页面，建个管理员账号：</p>
-<p class="figure-note">图示（原稿截图）：初始化实例</p>
+<figure class="narrow">
+  <a href="../images/memos/img-signup.webp" aria-label="查看大图：初始化实例">
+    <img src="../images/memos/img-signup.webp" alt="初始化实例" width="480" height="510" loading="lazy" decoding="async">
+  </a>
+  <figcaption>初始化实例</figcaption>
+</figure>
 <p>有个小坑提前说：初始化页面是中文的，建完账号进去界面会变成英文，别以为自己装错了版本。左下角点用户名，菜单里 Language 切回简体中文就行，我第一次对着英文界面找了半天设置入口。</p>
 <h2>记起来是什么样</h2>
 <p>输入框里直接写，句尾加 #标签 就能分类，左边点标签把同类全筛出来。每条默认仅自己可见，想公开再单独改。左边还有日历，哪天写了什么一目了然，记了一周多回头看，还挺有成就感：</p>
-<p class="figure-note">图示（原稿截图）：时间线</p>
+<figure>
+  <a href="../images/memos/img-home.webp" aria-label="查看大图：时间线">
+    <img src="../images/memos/img-home.webp" alt="时间线" width="1200" height="520" loading="lazy" decoding="async">
+  </a>
+  <figcaption>时间线</figcaption>
+</figure>
 <p>我现在记的都是这种：续费前记得拉数据、新键盘轴体太吵、楼下肠粉店搬了。没一条值得开个文档，但丢了又可惜，Memos 正好卡在这个位置。搜索是全文的，记得关键词就能捞，不用维护什么目录结构。</p>
 <p>手机上把页面添加到主屏幕，点开就是全屏，竖屏排版没毛病，跟 App 差不多，我现在就这么用：</p>
-<p class="figure-note">图示（原稿截图）：手机竖屏</p>
+<figure class="narrow">
+  <a href="../images/memos/img-mobile.webp" aria-label="查看大图：手机竖屏">
+    <img src="../images/memos/img-mobile.webp" alt="手机竖屏" width="500" height="775" loading="lazy" decoding="async">
+  </a>
+  <figcaption>手机竖屏</figcaption>
+</figure>
 <p>还有两个小功能我用得挺多。一个是置顶，重要的那条钉在最上面，比如我把「续费前拉数据」置顶了，打开就看见，省得靠记性。另一个是附件，截图、照片能直接拖进输入框，出去玩随手拍的菜单、拍的价目表，配一句话存下来，比相册里翻半天强。附件都存在数据目录里，备份的时候一起带走，不用单独操心。</p>
 <p>它也能建多个账号，家里人想用给开一个就行，各记各的，互不可见。我暂时就自己用，没开。</p>
 <h2>公网访问记得套 HTTPS</h2>
@@ -70,5 +91,6 @@
     </nav>
   </main>
   <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+  <script src="../script.js" defer></script>
 </body>
 </html>

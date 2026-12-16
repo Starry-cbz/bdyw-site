@@ -22,6 +22,7 @@
         <h1>客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了</h1>
         <time class="date" datetime="2026-12-15">2026 年 12 月 15 日</time>
       </header>
+      <img class="post-cover" src="../images/covers/libredesk.webp" alt="" width="1200" height="800" decoding="async">
       <div class="prose">
 <p>帮朋友看他那个小站的售后，消息来源乱得很：邮箱里有咨询，网站右下角聊天框有人留言，偶尔还有人从 WhatsApp 找过来。两个人轮着回，经常一个以为对方回了、另一个以为没回，晾着客户大半天。Intercom、Zendesk 那类 SaaS 按坐席收费，两个人用着都肉疼，而且客户对话全存在别人那。</p>
 <p>LibreDesk 是最近 GitHub 热门榜上冲得很猛的一个，12月14号那天一天涨了七百多星，现在五千星出头，最新版 v2.10.0 是12月初发的。它是开源自托管的客服台，邮箱、在线聊天、WhatsApp 三个渠道进同一个共享收件箱，单个二进制文件，后端 Go、前端 Vue。功能给得很全：团队分工、标签、宏（预置回复）、自动化规则、SLA 响应时限、满意度评价、帮助中心知识库，还有个能拿知识库回答在线聊天的 AI 助手。没有付费版阉割，自托管就是全部功能，这点对小团队很友好。</p>
@@ -38,14 +39,34 @@ cp config.sample.toml config.toml
 docker exec -it libredesk_app ./libredesk --set-system-user-password
 </code></pre>
 <p>第二条是给系统管理员设密码，密码要求有点严，10位以上、大小写数字特殊字符都得有，设的时候想好记下来。三个容器都起来之后，浏览器打开 <code>http://服务器IP:9000</code>，用用户名 <code>System</code> 加刚设的密码登录：</p>
-<p class="figure-note">图示（原稿截图）：登录页</p>
+<figure>
+  <a href="../images/libredesk/img-login.webp" aria-label="查看大图：登录页">
+    <img src="../images/libredesk/img-login.webp" alt="登录页" width="1200" height="690" loading="lazy" decoding="async">
+  </a>
+  <figcaption>登录页</figcaption>
+</figure>
 <p>我自己装的时候有个小插曲，第一次 <code>--install</code> 建库直接报错，查了半天是数据库缺 <code>pg_trgm</code> 扩展——我图省事用了个精简版 Postgres 镜像。换回官方完整镜像就好了，正常用 compose 自带的数据库不会碰到这个。还有个顺序问题：二进制方式装的话，建库之后如果提示有待执行的升级，先跑 <code>./libredesk --upgrade</code> 再启动，不然服务起不来，日志里写得很明白，照做就行。</p>
-<p class="figure-note">图示（原稿截图）：部署验证</p>
+<figure>
+  <a href="../images/libredesk/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="../images/libredesk/img-install.webp" alt="部署验证" width="942" height="262" loading="lazy" decoding="async">
+  </a>
+  <figcaption>部署验证</figcaption>
+</figure>
 <h2>进去之后先配这几样</h2>
 <p>登录进来是收件箱界面，左边渠道和视图，中间会话列表，右边会提示先建第一个收件箱。第一件事就是把邮箱接进来，设置里填 IMAP/SMTP，客户发到支持邮箱的邮件就自动变成会话，回复也是以邮件发回去，客户那边无感。网站在线聊天是给一段 JS 嵌入代码，贴到自己网站页面里，右下角就出现聊天窗，访客留言直接进收件箱。WhatsApp 要走 Meta 的 Cloud API，需要企业号和审核，我没接，暂时用不上。</p>
-<p class="figure-note">图示（原稿截图）：收件箱</p>
+<figure>
+  <a href="../images/libredesk/img-inbox.webp" aria-label="查看大图：收件箱">
+    <img src="../images/libredesk/img-inbox.webp" alt="收件箱" width="1200" height="680" loading="lazy" decoding="async">
+  </a>
+  <figcaption>收件箱</figcaption>
+</figure>
 <p>宏这个功能对小团队最实用，退换货政策、发货时间这种天天重复的话存成宏，回复时一键插入，还能顺带打标签、改状态。自动化规则可以按关键词自动分配，比如标题带「退款」的直接分给负责售后的那个人，省得人工盯着分。SLA 我设了首次响应2小时，快超时会提醒，两个人轮班的时候不至于漏。</p>
-<p class="figure-note">图示（原稿截图）：后台设置</p>
+<figure>
+  <a href="../images/libredesk/img-settings.webp" aria-label="查看大图：后台设置">
+    <img src="../images/libredesk/img-settings.webp" alt="后台设置" width="760" height="760" loading="lazy" decoding="async">
+  </a>
+  <figcaption>后台设置</figcaption>
+</figure>
 <p>帮助中心是自带的，写几篇常见问题发布出去，客户自助查，AI 助手也能拿这些文章回答在线聊天，答不上来再转人工。我还没认真喂知识库，就写了两篇测试，回答得像模像样，但正式用之前得把内容核准，AI 瞎编政策这种事不能让它发生。</p>
 <p>界面目前是英文为主，客服后台自己人用倒没什么，介意的可以等社区翻译，项目在 Crowdin 上有翻译项目。权限分得细，能按动作给角色授权，招兼职客服的时候只给回复权限、不给设置权限，这点比共用一个邮箱账号强太多，离职了停用账号就行，不用改一圈密码。</p>
 <h2>反代和备份</h2>
@@ -75,5 +96,6 @@ docker exec -it libredesk_app ./libredesk --set-system-user-password
     </nav>
   </main>
   <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+  <script src="../script.js" defer></script>
 </body>
 </html>

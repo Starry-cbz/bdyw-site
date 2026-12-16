@@ -219,11 +219,121 @@ h1 {
   tab-size: 4;
 }
 
-.prose .figure-note {
+.code-wrap {
+  min-width: 0;
+  margin: 0 0 1.1em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code);
+}
+
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font: 0.8125rem/1.4 var(--code-font);
+}
+
+.code-wrap pre {
+  margin: 0;
+  border-radius: 0 0 5px 5px;
+}
+
+.code-wrap pre:focus-visible {
+  outline-offset: -2px;
+}
+
+.copy-btn {
+  min-width: 5.25rem;
+  min-height: 2rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 0.8125rem/1.5 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  border-color: var(--link);
+  color: var(--link);
+}
+
+.visually-hidden,
+.copy-buffer {
+  position: fixed;
+  inline-size: 1px;
+  block-size: 1px;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.post-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  margin-top: 1.35rem;
+  border-radius: 5px;
+  background: var(--code);
+}
+
+.prose figure {
+  margin: 1.15em 0 1.65em;
+}
+
+.prose figure a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  border-radius: 4px;
+}
+
+.prose figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.prose figure.narrow a {
+  max-width: min(90%, 22rem);
+}
+
+.prose figcaption {
+  margin-top: 0.45rem;
   color: var(--muted);
   font-size: 0.875rem;
-  padding-inline-start: 0.75rem;
-  border-inline-start: 1px solid var(--line);
+  text-align: center;
+}
+
+.post-list article {
+  display: grid;
+  grid-template-columns: clamp(5.25rem, 18vw, 8.5rem) minmax(0, 1fr);
+  gap: clamp(0.75rem, 3vw, 1.2rem);
+  align-items: start;
+}
+
+.post-list .thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--code);
 }
 
 .hosting-note {
@@ -279,5 +389,9 @@ h1 {
 @media (max-width: 40rem) {
   .post-list header, .post-nav ul {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-cover {
+    aspect-ratio: 2 / 1;
   }
 }

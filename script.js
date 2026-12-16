@@ -1,42 +1,75 @@
-const year = document.querySelector('[data-year]');
-year.textContent = new Date().getFullYear();
-
-const copyButton = document.querySelector('[data-copy-offer]');
-const copyLabel = document.querySelector('[data-copy-label]');
-const copyStatus = document.querySelector('[data-copy-status]');
-const offerCode = document.querySelector('#offer-code');
-
-// Some browsers restrict the Clipboard API on locally opened files.
-function copyFromPage(text) {
-  const field = document.createElement('textarea');
-  field.value = text;
-  field.readOnly = true;
-  field.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0; font-size: 16px;';
-  document.body.append(field);
-
+// Keep whitespace and the final newline from the original code block.
+async function writeCodeToClipboard(text, button) {
   try {
-    field.select();
-    return document.execCommand('copy');
+    await navigator.clipboard.writeText(text);
+    return true;
   } catch {
-    return false;
-  } finally {
-    field.remove();
-    copyButton.focus({ preventScroll: true });
+    // Older browsers and some embedded pages need the selection-based API.
+    const field = document.createElement('textarea');
+    field.className = 'copy-buffer';
+    field.value = text;
+    field.readOnly = true;
+    document.body.append(field);
+    field.select();
+
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      field.remove();
+      button.focus({ preventScroll: true });
+    }
   }
 }
 
-copyButton.hidden = false;
-copyButton.addEventListener('click', async () => {
-  const code = offerCode.textContent.trim();
-  let copied;
+const languageNames = {
+  bash: 'Shell',
+  ini: 'INI',
+  text: '文本',
+  toml: 'TOML',
+  yaml: 'YAML',
+};
 
-  try {
-    await navigator.clipboard.writeText(code);
-    copied = true;
-  } catch {
-    copied = copyFromPage(code);
-  }
+for (const code of document.querySelectorAll('.prose pre > code')) {
+  const pre = code.parentElement;
+  const wrapper = document.createElement('div');
+  const toolbar = document.createElement('div');
+  const language = document.createElement('span');
+  const button = document.createElement('button');
+  const status = document.createElement('span');
 
-  copyLabel.textContent = copied ? '已复制' : '一键复制';
-  copyStatus.textContent = copied ? `已复制优惠码 ${code}` : `复制失败，请手动复制优惠码 ${code}`;
-});
+  wrapper.className = 'code-wrap';
+  toolbar.className = 'code-toolbar';
+  const languageKey = Array.from(code.classList).find(name => name.startsWith('language-'));
+  language.textContent = languageNames[languageKey?.slice('language-'.length)] ?? '配置';
+  pre.setAttribute('role', 'region');
+  pre.setAttribute('aria-label', `${language.textContent}代码块`);
+  button.className = 'copy-btn';
+  button.type = 'button';
+  button.textContent = '复制';
+  status.className = 'visually-hidden';
+  status.setAttribute('role', 'status');
+
+  pre.before(wrapper);
+  toolbar.append(language, button, status);
+  wrapper.append(toolbar, pre);
+
+  let resetTimer;
+  let copying = false;
+  button.addEventListener('click', async () => {
+    if (copying) return;
+    copying = true;
+    clearTimeout(resetTimer);
+    status.textContent = '';
+
+    const copied = await writeCodeToClipboard(code.textContent, button);
+    button.textContent = copied ? '已复制' : '复制失败';
+    status.textContent = copied ? '代码已复制到剪贴板' : '无法访问剪贴板，请手动选中代码复制';
+    copying = false;
+    resetTimer = setTimeout(() => {
+      button.textContent = '复制';
+      status.textContent = '';
+    }, 3000);
+  });
+}
