@@ -83,6 +83,43 @@ const themeToggle = document.querySelector('.theme-toggle');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const themeColor = document.querySelector('meta[name="theme-color"]');
+const comments = document.querySelector('[data-post-comments]');
+
+function syncGiscusTheme(theme) {
+  const client = comments?.querySelector('script');
+  if (client) client.dataset.theme = theme;
+  const frame = comments?.querySelector('iframe.giscus-frame');
+  frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+}
+
+function loadGiscus() {
+  if (!comments) return;
+
+  const client = document.createElement('script');
+  client.src = 'https://giscus.app/client.js';
+  Object.assign(client.dataset, {
+    repo: 'Starry-cbz/bdyw-site',
+    repoId: 'R_kgDOWVwfsQ',
+    category: 'Announcements',
+    categoryId: 'DIC_kwDOWVwfsc4DN0t6',
+    mapping: 'pathname',
+    strict: '0',
+    reactionsEnabled: '1',
+    emitMetadata: '0',
+    inputPosition: 'bottom',
+    theme: document.documentElement.dataset.theme,
+    lang: 'zh-CN',
+  });
+  client.setAttribute('loading', 'lazy');
+  client.crossOrigin = 'anonymous';
+  client.async = true;
+  comments.addEventListener('load', event => {
+    if (event.target.matches('iframe.giscus-frame')) {
+      syncGiscusTheme(document.documentElement.dataset.theme);
+    }
+  }, true);
+  comments.append(client);
+}
 
 function storedTheme() {
   try {
@@ -102,9 +139,11 @@ function applyTheme(theme) {
   themeColor.content = dark ? '#151e20' : '#f3f5f2';
   themeToggle.setAttribute('aria-pressed', String(dark));
   themeToggle.title = dark ? '切换到浅色模式' : '切换到深色模式';
+  syncGiscusTheme(theme);
 }
 
 applyTheme(themeOverride ?? fallbackTheme());
+loadGiscus();
 themeToggle.hidden = false;
 let fadeTimer;
 themeToggle.addEventListener('click', () => {

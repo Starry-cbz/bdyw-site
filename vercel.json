@@ -19,6 +19,9 @@
     {"source": "/posts/olivetin.html", "destination": "/12", "statusCode": 301}
   ],
   "rewrites": [
+    {"source": "/styles.1628c7d3.css", "destination": "/styles.css"},
+    {"source": "/styles.0a43167d.css", "destination": "/styles.css"},
+    {"source": "/script.a320be58.js", "destination": "/script.js"},
     {"source": "/styles.e95cfcdc.css", "destination": "/styles.css"},
     {"source": "/script.5f6c37de.js", "destination": "/script.js"},
     {"source": "/search-index.21d9f706.json", "destination": "/search-index.json"},

@@ -129,7 +129,7 @@ a:hover, button:hover { color: var(--link); }
 .sidebar-platforms p { color: var(--muted); font-size: 13px; }
 .sidebar-platform-links { display: flex; align-items: center; gap: 12px; }
 .sidebar-platform-links a { display: block; border-radius: 6px; transition: opacity .18s, transform .16s; }
-.sidebar-platform-links svg { display: block; width: 30px; height: 30px; }
+.sidebar-platform-links img { display: block; width: 30px; height: 30px; border-radius: 6px; object-fit: contain; }
 .sidebar-platform-links a:hover { opacity: .85; transform: translateY(-2px); }
 .page-with-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) 255px; column-gap: 68px; align-items: start; }
 .page-with-sidebar > article { min-width: 0; }
@@ -227,7 +227,7 @@ time { font-variant-numeric: tabular-nums; }
 .prose { font-size: 17px; line-height: 1.92; overflow-wrap: anywhere; }
 .prose p { margin: 0 0 18px; }
 .prose a:not(.text-link) { color: var(--link); text-underline-offset: 4px; text-decoration: underline; }
-.prose h2 { margin: 42px 0 17px; border-left: 4px solid var(--accent); padding-left: 12px; font-size: 23px; line-height: 1.4; }
+.prose h2, .post-comments h2 { margin: 42px 0 17px; border-left: 4px solid var(--accent); padding-left: 12px; font-size: 23px; line-height: 1.4; }
 .prose h3 { margin: 30px 0 12px; font-size: 19px; }
 .prose :is(ul,ol) { padding-left: 1.5em; }
 .prose li { margin-bottom: 6px; }
@@ -385,7 +385,7 @@ dialog::backdrop { background: rgb(9 20 24 / 54%); }
   .page-heading h1, .article-header h1 { font-size: 26px; }
   .article-header { padding-bottom: 18px; }
   .prose { font-size: 16px; line-height: 1.85; }
-  .prose h2 { font-size: 20px; margin-top: 32px; }
+  .prose h2, .post-comments h2 { font-size: 20px; margin-top: 32px; }
   .prose pre { font-size: 13px; padding: 14px; }
   .hosting-card { grid-template-columns: auto 1fr; padding: 15px; gap: 12px; }
   .hosting-offer { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
