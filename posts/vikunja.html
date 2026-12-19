@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用 Vikunja 管家里的待办，实测任务逾期标红、看板拖动和手机窄屏操作。">
+  <title>家里杂事别靠脑子记：把 Vikunja 装上之后的样子 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="家里杂事别靠脑子记：把 Vikunja 装上之后的样子 · 半吊子运维">
+  <meta property="og:description" content="用 Vikunja 管家里的待办，实测任务逾期标红、看板拖动和手机窄屏操作。">
+  <meta property="og:url" content="https://bdyw.tech/14">
+  <meta property="og:image" content="https://bdyw.tech/images/vikunja/img-kanban.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="980">
+  <meta property="og:image:height" content="685">
+  <meta property="og:image:alt" content="Vikunja 的任务看板">
+  <link rel="canonical" href="https://bdyw.tech/14">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.1628c7d3.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>家里杂事别靠脑子记：把 Vikunja 装上之后的样子</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-19">2026 年 12 月 19 日</time>
+          <span>约 7 分钟阅读</span>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>待办事项</li>
+            <li>看板</li>
+            <li>自托管</li>
+          </ul>
+        </div>
+      </header>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/vikunja/img-kanban.png" aria-label="查看封面大图"><img class="post-cover post-cover-wide" src="/images/vikunja/img-kanban.png" alt="Vikunja 的任务看板" width="980" height="685" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#先把命令放前面">先把命令放前面</a></li>
+            <li><a href="#注册完-记得把注册关掉">注册完，记得把注册关掉</a></li>
+            <li><a href="#任务长什么样">任务长什么样</a></li>
+            <li><a href="#挂公网之前想清楚">挂公网之前想清楚</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>水龙头滴水、电费要交、燃气表又报警——这类事单独看都不大，麻烦的是它们散落在不同日子里，靠脑子记总有一件会过期。我之前试过在备忘录里列清单，问题是备忘录不会提醒我哪件已经拖了两天。</p>
+<p>Vikunja 是个可以自己部署的待办和项目管理工具，清单、看板、甘特图都有，数据在自己机器上。项目在 GitHub 上叫 go-vikunja/vikunja，写这篇时星标 6391，最新版 v2.9.1 是 2026 年 12 月 18 日发的，也就是昨天，更新还挺勤。</p>
+<p>先交代我测了什么：用官方 release 的单二进制部署，SQLite 存数据，注册了账号，建了 3 个项目和十来条带日期、标签、优先级的任务，列表、看板、甘特图、任务详情都点过，看板卡片真拖了一次，手机窄屏也看了。没测的是 CalDAV 同步、邮件提醒和 OIDC 登录，这几样下面不会替它打包票。Docker Compose 的写法我会给，但那是给习惯用容器的人参考的，我这次实测的是二进制。</p>
+<h2 id="先把命令放前面">先把命令放前面</h2>
+<p>它一个二进制就包含前后端，不用再单独部署网页。下载解压：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p ~/vikunja/files &amp;&amp; cd ~/vikunja
+curl -LO https://github.com/go-vikunja/vikunja/releases/download/v2.9.1/vikunja-v2.9.1-linux-amd64-full.zip
+python3 -m zipfile -e vikunja-v2.9.1-linux-amd64-full.zip .
+chmod +x vikunja-v2.9.1-linux-amd64
+</code></pre>
+<p>机器是 ARM 就换成对应的 arm64 包，名字规律一样。接着写 <code>config.yml</code>，和二进制放同一目录：</p>
+<pre tabindex="0"><code class="language-yaml">service:
+  interface: ":3456"
+  publicurl: "http://127.0.0.1:3456/"
+  timezone: "Asia/Shanghai"
+  enableregistration: true
+  rootpath: "."
+  secret: "换成一长串你自己的随机字符"
+database:
+  type: "sqlite"
+  path: "./vikunja.db"
+files:
+  basepath: "./files"
+mailer:
+  enabled: false
+</code></pre>
+<p>这里有个我真踩到的坑：<code>rootpath: "."</code> 这一行别省。我第一次没写它，日志里说 SQLite 数据库建到了 <code>~/.local/share/vikunja/vikunja.db</code>，不在当前目录。相对路径的解析规则比想象中绕，写上 rootpath 之后数据库才老老实实落在 <code>~/vikunja/vikunja.db</code>，以后备份也好找。<code>secret</code> 是签登录令牌用的，不写的话每次重启都会随机生成一个，之前登录的会话就全失效了，所以固定写一个。<code>timezone</code> 用 <code>Asia/Shanghai</code> 这种时区名，写 <code>+08:00</code> 是不认的，配置示例里特意提醒了这一点。</p>
+<p>启动就是直接跑二进制，它会自动建表：</p>
+<pre tabindex="0"><code class="language-bash">cd ~/vikunja
+./vikunja-v2.9.1-linux-amd64
+</code></pre>
+<p>另开一个终端验证一下版本、数据库文件和监听端口：</p>
+<figure>
+  <a href="/images/vikunja/img-terminal.png" aria-label="查看大图：终端验证：版本 v2.9.1、数据库文件已生成、3456 端口在监听">
+    <img src="/images/vikunja/img-terminal.png" alt="终端验证：版本 v2.9.1、数据库文件已生成、3456 端口在监听" width="1220" height="262" loading="lazy" decoding="async">
+  </a>
+  <figcaption>终端验证：版本 v2.9.1、数据库文件已生成、3456 端口在监听</figcaption>
+</figure>
+<p><code>curl</code> 那个 <code>/api/v1/info</code> 接口能返回版本号，说明前后端都起来了。长期跑的话写个 systemd 单元，<code>WorkingDirectory</code> 指向安装目录很关键，不然相对路径又不知道飘到哪去了：</p>
+<pre tabindex="0"><code class="language-ini">[Unit]
+Description=Vikunja
+After=network.target
+
+[Service]
+User=vikunja
+WorkingDirectory=/home/vikunja/vikunja
+ExecStart=/home/vikunja/vikunja/vikunja-v2.9.1-linux-amd64
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<p>路径按你自己的改。用专用用户跑的话，记得把 <code>vikunja.db</code> 和 <code>files</code> 目录的写权限给它，附件传不上去多半就是这个目录权限不对。</p>
+<p>习惯 Docker 的人可以用官方镜像，下面这份 Compose 我没实测，环境变量名是按官方配置文档的规律写的，跑之前自己核对一遍挂载路径：</p>
+<pre tabindex="0"><code class="language-yaml">services:
+  vikunja:
+    image: vikunja/vikunja:latest
+    ports:
+      - "3456:3456"
+    environment:
+      VIKUNJA_SERVICE_PUBLICURL: "http://127.0.0.1:3456/"
+      VIKUNJA_SERVICE_TIMEZONE: "Asia/Shanghai"
+      VIKUNJA_DATABASE_TYPE: "sqlite"
+      VIKUNJA_DATABASE_PATH: "/data/vikunja.db"
+      VIKUNJA_FILES_BASEPATH: "/data/files"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+</code></pre>
+<h2 id="注册完-记得把注册关掉">注册完，记得把注册关掉</h2>
+<p>浏览器打开 <code>http://127.0.0.1:3456</code>，第一次会让你创建账户。界面是中文的，左边那几只羊驼就是 Vikunja 这个名字的来历，南美洲的一种野生骆驼科动物，logo 也是它。</p>
+<figure>
+  <a href="/images/vikunja/img-register.png" aria-label="查看大图：创建账户页，填用户名、邮箱和密码">
+    <img src="/images/vikunja/img-register.png" alt="创建账户页，填用户名、邮箱和密码" width="1050" height="590" loading="lazy" decoding="async">
+  </a>
+  <figcaption>创建账户页，填用户名、邮箱和密码</figcaption>
+</figure>
+<p>邮箱在这里只是个标识，我没开邮件服务（<code>mailer.enabled: false</code>），注册不用收验证信就能直接进。代价是忘了密码也没法靠邮件找回，所以密码自己记牢，或者把邮件服务配上。</p>
+<p>自己账号建好之后，回到 <code>config.yml</code> 把 <code>enableregistration</code> 改成 <code>false</code> 再重启。我实测过，改完之后 <code>/api/v1/info</code> 里 <code>registration_enabled</code> 就变成 false 了，别人再打开注册页也建不了号。这一步很多人会忘，机器要是挂在公网上，等于谁都能来你这儿开账号。</p>
+<h2 id="任务长什么样">任务长什么样</h2>
+<p>我建了「家里杂事」「周末去海边」「阳台小菜园」3 个项目，往里塞了些真实感的任务：有已经过期两天的，有明天到期的，有带「急」「维修」「采购」标签的，优先级从「中」到「现在立刻」都有。</p>
+<p>列表页顶部就是添加框，写一句话点添加就行，不用先填一堆字段，日期标签这些可以点进详情再补：</p>
+<figure>
+  <a href="/images/vikunja/img-addtask.png" aria-label="查看大图：在列表顶部添加任务；最下面那条已经过期两天，整行标红">
+    <img src="/images/vikunja/img-addtask.png" alt="在列表顶部添加任务；最下面那条已经过期两天，整行标红" width="980" height="510" loading="lazy" decoding="async">
+  </a>
+  <figcaption>在列表顶部添加任务；最下面那条已经过期两天，整行标红</figcaption>
+</figure>
+<p>过期那条「给阳台水龙头换密封圈」整行是红的，还带了个沙漏图标写着「截止至 2 天前」，扫一眼就知道先处理哪件。临期的显示「截止至 1 天内」，不急的显示还有多少天。优先级直接写成中文词，最高档叫「现在立刻」，有点好笑，但确实比 P0、P1 直观。</p>
+<p>同一个项目切到看板，就是 To-Do、Doing、Done 三列。我把刚加的「周六上午去菜市场买排骨和冬瓜」从 To-Do 拖到了 Doing，拖动很跟手，松手就保存了，不用再点确认：</p>
+<figure>
+  <a href="/images/vikunja/img-kanban.png" aria-label="查看大图：看板视图，刚加的任务被拖进了 Doing 列">
+    <img src="/images/vikunja/img-kanban.png" alt="看板视图，刚加的任务被拖进了 Doing 列" width="980" height="685" loading="lazy" decoding="async">
+  </a>
+  <figcaption>看板视图，刚加的任务被拖进了 Doing 列</figcaption>
+</figure>
+<p>已经勾完的「换掉厨房净水器滤芯」自动躺在 Done 列里，标着完成时间。列名是英文的 To-Do、Doing、Done，可以自己改名，我懒得改就留着了。</p>
+<p>甘特图适合看时间跨度，横轴是日期，今天高亮：</p>
+<figure>
+  <a href="/images/vikunja/img-gantt.png" aria-label="查看大图：甘特图，19 号是今天，水龙头那条的横条已经越过今天了">
+    <img src="/images/vikunja/img-gantt.png" alt="甘特图，19 号是今天，水龙头那条的横条已经越过今天了" width="980" height="710" loading="lazy" decoding="async">
+  </a>
+  <figcaption>甘特图，19 号是今天，水龙头那条的横条已经越过今天了</figcaption>
+</figure>
+<p>这里发现一个细节：只填了截止日期、没填开始日期的任务，横条会被拉得很长，像图里「买两节五号电池」那条从很早以前就开始了，看着有点误导。想让甘特图好看，任务的开始和结束日期都得填。家里杂事这种零碎活其实用不上甘特图，它更适合「周末去海边」那种有明确起止的安排。</p>
+<p>点开一条任务是详情页，描述、标签、优先级、进度、日期都在右边一列：</p>
+<figure>
+  <a href="/images/vikunja/img-detail.png" aria-label="查看大图：任务详情，右边是标签、优先级和日期，左上角能标记完成">
+    <img src="/images/vikunja/img-detail.png" alt="任务详情，右边是标签、优先级和日期，左上角能标记完成" width="980" height="710" loading="lazy" decoding="async">
+  </a>
+  <figcaption>任务详情，右边是标签、优先级和日期，左上角能标记完成</figcaption>
+</figure>
+<p>描述里我写了「关总阀再拆，旧密封圈留着比尺寸」，这种当时想得起来、过两天就忘的细节，放描述里正合适。评论区也能用，多人协作时在任务底下讨论，不用再去聊天软件里翻记录。中文翻译大体完整，但右边「Due date」「Start date」这几个词还是英文，没翻全，不影响用，就是看着有点半成品。</p>
+<p>手机上打开是这样的，侧边栏收起来，列表照样能看能勾：</p>
+<figure>
+  <a href="/images/vikunja/img-mobile.png" aria-label="查看大图：窄屏下的列表，过期任务在最下面标红，底部弹了加到主屏幕的提示">
+    <img src="/images/vikunja/img-mobile.png" alt="窄屏下的列表，过期任务在最下面标红，底部弹了加到主屏幕的提示" width="400" height="800" loading="lazy" decoding="async">
+  </a>
+  <figcaption>窄屏下的列表，过期任务在最下面标红，底部弹了加到主屏幕的提示</figcaption>
+</figure>
+<p>底部还弹了个「添加到主屏幕」的提示，它是个 PWA，加到桌面后用起来和 App 差不多，日常勾任务够了。</p>
+<h2 id="挂公网之前想清楚">挂公网之前想清楚</h2>
+<p>Vikunja 里面存的是你的全部待办和项目，挂公网就必须走 HTTPS。把 3456 只绑本机，前面套 Caddy 反代，证书它自动申请：</p>
+<pre tabindex="0"><code class="language-caddyfile">todo.example.com {
+    reverse_proxy 127.0.0.1:3456
+}
+</code></pre>
+<p>同时把 <code>config.yml</code> 里的 <code>publicurl</code> 改成你的域名，不然邮件和分享链接里的地址会是错的。只在家里用、或者放进 Tailscale 这类组网里的话，不挂公网更省心。</p>
+<p>备份就三样东西：<code>config.yml</code>、<code>vikunja.db</code> 和 <code>files</code> 目录，停掉服务打包带走，换机器解压就能跑。SQLite 对个人和家庭用完全够，任务量大到几万条或者多人高频写入，再考虑换 PostgreSQL，配置里改 <code>database.type</code> 和连接信息就行，这条我没实测。</p>
+<p>用下来感觉，Vikunja 的长处是功能全得不像个待办工具：项目、标签、看板、甘特图、评论、附件都有，界面也不难看。短处是选项多，第一次打开会有点不知道从哪下手，我的建议是先只用列表和标签，看板等任务多了再切。还有就是它有个付费的 Pro 功能，启动日志里会提醒没配许可证，我用到的这些基础功能都不受影响。</p>
+<p>如果你也有一堆散落在脑子里的家里杂事，花十分钟把这个二进制跑起来，先把最容易忘的那几件写进去，过期标红的那一刻，你就知道它有没有用了。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <section class="post-comments" aria-labelledby="post-comments-heading" data-post-comments>
+          <h2 id="post-comments-heading">评论</h2>
+          <ul class="comment-list" role="list" aria-label="已批准的评论"></ul>
+          <p class="comment-status" data-comments-status role="status"></p>
+          <form class="comment-form" method="post" hidden>
+            <label>昵称（1–30 字）<input name="nickname" maxlength="60" autocomplete="nickname" required></label>
+            <label>评论（1–1000 字）<textarea name="content" maxlength="2000" rows="4" required></textarea></label>
+            <input type="hidden" name="website" value="">
+            <div class="comment-actions">
+              <button type="submit">提交评论</button>
+              <p class="comment-status" role="status"></p>
+            </div>
+          </form>
+          <noscript><p>请启用 JavaScript 以查看或提交评论。</p></noscript>
+        </section>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/13" rel="prev"><span>上一篇</span>电子书散在各个文件夹里，我用 Kavita 给它们安了个家</a></li>
+          </ul>
+        </nav>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside>
+        <section class="sidebar-platforms" aria-label="其他平台">
+          <p>也在这些地方写</p>
+          <div class="sidebar-platform-links">
+            <a href="https://www.zhihu.com/column/c_2115899111614502118" title="知乎专栏" aria-label="知乎专栏" target="_blank" rel="noopener"><img src="/images/platform-icons/zhihu.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://juejin.cn/user/1615602568397068" title="掘金" aria-label="掘金" target="_blank" rel="noopener"><img src="/images/platform-icons/juejin.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://www.cnblogs.com/bdyw" title="博客园" aria-label="博客园" target="_blank" rel="noopener"><img src="/images/platform-icons/cnblogs.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://sspai.com/u/nvrcb1sn" title="少数派" aria-label="少数派" target="_blank" rel="noopener"><img src="/images/platform-icons/sspai.png" alt="" width="30" height="30" loading="lazy"></a>
+          </div>
+        </section>
+      </div></aside>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.a320be58.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="实测用 Kavita 搭建电子书库，从导入 EPUB 到在网页上接着上次的进度读。">
+  <title>电子书散在各个文件夹里，我用 Kavita 给它们安了个家 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="电子书散在各个文件夹里，我用 Kavita 给它们安了个家 · 半吊子运维">
+  <meta property="og:description" content="实测用 Kavita 搭建电子书库，从导入 EPUB 到在网页上接着上次的进度读。">
+  <meta property="og:url" content="https://bdyw.tech/13">
+  <meta property="og:image" content="https://bdyw.tech/images/kavita/img-library.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="615">
+  <meta property="og:image:alt" content="Kavita 的 Books 书库">
+  <link rel="canonical" href="https://bdyw.tech/13">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.1628c7d3.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>电子书散在各个文件夹里，我用 Kavita 给它们安了个家</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-19">2026 年 12 月 19 日</time>
+          <span>约 6 分钟阅读</span>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>电子书</li>
+            <li>EPUB</li>
+            <li>自托管</li>
+          </ul>
+        </div>
+      </header>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/kavita/img-library.png" aria-label="查看封面大图"><img class="post-cover post-cover-wide" src="/images/kavita/img-library.png" alt="Kavita 的 Books 书库" width="1280" height="615" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#一个压缩包-解开就能跑">一个压缩包，解开就能跑</a></li>
+            <li><a href="#第一个打开网页的人就是管理员">第一个打开网页的人就是管理员</a></li>
+            <li><a href="#点封面就开看-进度自己记">点封面就开看，进度自己记</a></li>
+            <li><a href="#长期跑的几件小事">长期跑的几件小事</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>我的电子书一直是野生的状态。下载时随手扔一个文件夹，换台设备想接着看，先得想这本书到底存在哪、看到第几章了。漫画更麻烦，CBZ 压着一堆图，解压看完还得删。</p>
+<p>Kavita 就是来收拾这个烂摊子的：一个自托管的阅读服务器，漫画、电子书、有声书都能管，网页里直接看，进度跟着账号走。GitHub 上 Kareadita/Kavita，写这篇时星标约1.23万，最新版 v0.9.2 是2026年12月17日发的，这一版主打 Kobo 同步和扫描速度改进。Kobo 我手头没有，没测；扫描倒是真测了，下面说。</p>
+<p>先交代清楚我测了什么：官方二进制部署、注册管理员、建 Book 库、扫4本公版 EPUB、网页阅读器翻页、窄屏宽度下看、OPDS 设置页。Docker 写法是官方推荐的，我这次没用，只把 Compose 给出来对照；漫画 CBZ、PDF、有声书、Kobo 同步、第三方 OPDS 客户端都没测，不替它们打包票。</p>
+<h2 id="一个压缩包-解开就能跑">一个压缩包，解开就能跑</h2>
+<p>Kavita 官方更推荐 Docker，但它也发各平台的二进制包。我这次下的是 linux-x64 版，压缩包122MB，不算小，里面自带运行环境，不用另外装 .NET：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p ~/kavita/library &amp;&amp; cd ~/kavita
+wget https://github.com/Kareadita/Kavita/releases/download/v0.9.2/kavita-linux-x64.tar.gz
+tar xzf kavita-linux-x64.tar.gz
+</code></pre>
+<p>解压出来是一个 <code>Kavita</code> 目录。书我单独放在同级的 <code>library</code> 里，按「作者/书名/文件」摆好，拿4本公版书做样本：</p>
+<pre tabindex="0"><code class="language-bash">library/
+  Jane Austen/Pride and Prejudice/Pride and Prejudice.epub
+  Lewis Carroll/Alice's Adventures in Wonderland/Alice's Adventures in Wonderland.epub
+  Arthur Conan Doyle/The Adventures of Sherlock Holmes/The Adventures of Sherlock Holmes.epub
+  Mary Shelley/Frankenstein/Frankenstein.epub
+</code></pre>
+<p>这个摆法不是我讲究，是 Kavita 的扫描器就认文件夹结构。后面建库时它还会明说：直接放在库根目录的文件会被跳过。所以别把一堆 EPUB 平铺在根目录指望它自己分拣，一本书一个文件夹是底线，漫画同理，一部一个文件夹、卷按顺序命名。</p>
+<p>启动就一条命令：</p>
+<pre tabindex="0"><code class="language-bash">cd ~/kavita/Kavita
+./Kavita
+</code></pre>
+<p>第一次启动别被日志吓到。它会跑一长串数据库迁移，满屏 <code>[Fatal]</code>，后面跟着一句 <code>This is not an error</code>，是真不是错误，就是日志级别写得吓人。我这次从启动到能打开网页等了约一分半，日志里出现 <code>Now listening on: http://[::]:5000</code> 和版本号 <code>v0.9.2.0</code> 才算起来。等的时候别反复 Ctrl+C 重启，迁移没跑完就杀掉，下次还得重来。</p>
+<figure>
+  <a href="/images/kavita/img-terminal.png" aria-label="查看大图：终端日志，绿框里是版本号 v0.9.2.0，上一行是 Now listening on 5000 端口">
+    <img src="/images/kavita/img-terminal.png" alt="终端日志，绿框里是版本号 v0.9.2.0，上一行是 Now listening on 5000 端口" width="1240" height="370" loading="lazy" decoding="async">
+  </a>
+  <figcaption>终端日志，绿框里是版本号 v0.9.2.0，上一行是 Now listening on 5000 端口</figcaption>
+</figure>
+<p>数据都落在程序目录下的 <code>config</code> 里，数据库是 <code>config/kavita.db</code>，封面、缓存、日志也都在这儿。备份就是打包整个 <code>config</code> 目录，这点很省心。端口写在 <code>config/appsettings.json</code> 的 <code>Port</code> 字段，默认5000；5000被占了就改这里再重启。里面的 <code>TokenKey</code> 是签发登录令牌用的，别往外发。</p>
+<p>有 Docker 的话官方 Compose 长这样，镜像 <code>jvmilazz0/kavita</code>，注意容器里配置目录固定是 <code>/kavita/config</code>，书挂到 <code>/books</code>，建库时选的也是容器内的路径，不是宿主机路径：</p>
+<pre tabindex="0"><code class="language-yaml">services:
+  kavita:
+    image: jvmilazz0/kavita:latest
+    container_name: kavita
+    volumes:
+      - ./config:/kavita/config
+      - ./library:/books
+    environment:
+      - TZ=Asia/Shanghai
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+</code></pre>
+<h2 id="第一个打开网页的人就是管理员">第一个打开网页的人就是管理员</h2>
+<p>浏览器打开 <code>http://服务器IP:5000</code>，第一次访问直接是注册页，页面上写得很明白：这是注册管理员账号。也就是说谁先打开谁就是管理员，<strong>先把账号注册好，再把端口开放出去</strong>，顺序千万别反。用户名我填的 admin，邮箱可填可不填，填了能走找回密码那套，我没填：</p>
+<figure>
+  <a href="/images/kavita/img-register.png" aria-label="查看大图：首次访问的注册页，填用户名和密码，点 Register 就是管理员">
+    <img src="/images/kavita/img-register.png" alt="首次访问的注册页，填用户名和密码，点 Register 就是管理员" width="520" height="645" loading="lazy" decoding="async">
+  </a>
+  <figcaption>首次访问的注册页，填用户名和密码，点 Register 就是管理员</figcaption>
+</figure>
+<p>注册完自动登录，首页空空如也，中间一个 Add Library 按钮。点进去先填名字，我填 Books。重点在 Type 这一栏：默认是 Manga，文件类型里 Epub 是关着的。我的库里全是 EPUB，要是图省事直接下一步，扫完大概率一本都看不见，还以为是路径填错了。电子书就老老实实选 Book，选完 Epub 和 Pdf 两个开关自动打开：</p>
+<figure>
+  <a href="/images/kavita/img-add-library.png" aria-label="查看大图：建库第一步，名字填 Books，Type 要从默认的 Manga 改成 Book，Epub 开关才会打开">
+    <img src="/images/kavita/img-add-library.png" alt="建库第一步，名字填 Books，Type 要从默认的 Manga 改成 Book，Epub 开关才会打开" width="1160" height="535" loading="lazy" decoding="async">
+  </a>
+  <figcaption>建库第一步，名字填 Books，Type 要从默认的 Manga 改成 Book，Epub 开关才会打开</figcaption>
+</figure>
+<p>点 Next 到 Folder 页，点 Choose a folder。路径可以直接打字输入，我填的是 <code>/home/user/kavita/library</code>，输入时下面会联想出子文件夹，作者目录都在，说明路径对了。选的是装书的根目录，不是某一位作者的目录：</p>
+<figure>
+  <a href="/images/kavita/img-folder.png" aria-label="查看大图：选文件夹，Path 里填书库根目录，下面能看到四位作者的子文件夹，点 Select">
+    <img src="/images/kavita/img-folder.png" alt="选文件夹，Path 里填书库根目录，下面能看到四位作者的子文件夹，点 Select" width="1160" height="585" loading="lazy" decoding="async">
+  </a>
+  <figcaption>选文件夹，Path 里填书库根目录，下面能看到四位作者的子文件夹，点 Select</figcaption>
+</figure>
+<p>再下一步 Advanced 我全留的默认：读 EPUB 元数据开着、显示在首页开着。点 Save，右下角提示库建好了、扫描已开始。4本书扫得很快，十几秒后刷新首页，封面全出来了，都是从 EPUB 里自己提取的，不用我另外找图：</p>
+<figure>
+  <a href="/images/kavita/img-library.png" aria-label="查看大图：扫描完成后的首页，四本书的封面都提取出来了，左边栏多了 Books 这个库">
+    <img src="/images/kavita/img-library.png" alt="扫描完成后的首页，四本书的封面都提取出来了，左边栏多了 Books 这个库" width="1280" height="615" loading="lazy" decoding="async">
+  </a>
+  <figcaption>扫描完成后的首页，四本书的封面都提取出来了，左边栏多了 Books 这个库</figcaption>
+</figure>
+<h2 id="点封面就开看-进度自己记">点封面就开看，进度自己记</h2>
+<p>点《傲慢与偏见》的封面直接进阅读器，没有多余的详情页拦路。翻了几页，底部显示 Page 4 / 17、18% complete。这里的「页」更像按章节切的块，一块挺长，翻页是整块往后跳，和手机阅读 App 那种一屏一页的手感不一样，刚开始会有点不习惯。</p>
+<p>把窗口缩到手机宽度，排版自动收成单栏，字没挤成一团，底部页码和翻页箭头都还在。真在手机上看就是这个样子，不用另外装 App 也能凑合，当然想用客户端也有路子，下面说。</p>
+<figure>
+  <a href="/images/kavita/img-reader-mobile.png" aria-label="查看大图：窄屏宽度下的阅读器，单栏排版，底部圈出的是当前页码 Page 4，右下角箭头翻页">
+    <img src="/images/kavita/img-reader-mobile.png" alt="窄屏宽度下的阅读器，单栏排版，底部圈出的是当前页码 Page 4，右下角箭头翻页" width="430" height="715" loading="lazy" decoding="async">
+  </a>
+  <figcaption>窄屏宽度下的阅读器，单栏排版，底部圈出的是当前页码 Page 4，右下角箭头翻页</figcaption>
+</figure>
+<p>退出阅读器回首页，顶部多了个 On Deck，刚才那本书躺在那儿，封面下边有一条绿色进度条。下次打开点它就接着上次的位置，不用自己记页码。这正是野生文件夹给不了的东西。</p>
+<p>想用第三方阅读客户端的话，点右上角齿轮进设置，左边栏有 Auth Keys / OPDS，里面就是 OPDS URL，复制到支持 OPDS 的客户端里填上即可。页面上密钥默认全是圆点，旁边写着这东西跟密码一样、别外传。OPDS 客户端我这次没真连，只确认了这个页面和密钥都在；Kobo 同步是这一版的新功能，设置里也有单独入口，我没有 Kobo 设备，同样没测。</p>
+<figure>
+  <a href="/images/kavita/img-opds.png" aria-label="查看大图：设置里的 Auth Keys / OPDS 页，橙框是打码的 OPDS URL，复制它去客户端里填">
+    <img src="/images/kavita/img-opds.png" alt="设置里的 Auth Keys / OPDS 页，橙框是打码的 OPDS URL，复制它去客户端里填" width="1280" height="695" loading="lazy" decoding="async">
+  </a>
+  <figcaption>设置里的 Auth Keys / OPDS 页，橙框是打码的 OPDS URL，复制它去客户端里填</figcaption>
+</figure>
+<h2 id="长期跑的几件小事">长期跑的几件小事</h2>
+<p>二进制方式长期跑，写个 systemd 单元，重启自动拉起：</p>
+<pre tabindex="0"><code class="language-ini"># /etc/systemd/system/kavita.service
+[Unit]
+Description=Kavita
+After=network.target
+
+[Service]
+WorkingDirectory=/home/user/kavita/Kavita
+ExecStart=/home/user/kavita/Kavita/Kavita
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+</code></pre>
+<pre tabindex="0"><code class="language-bash">systemctl daemon-reload
+systemctl enable --now kavita
+</code></pre>
+<p>路径换成你自己的，<code>WorkingDirectory</code> 别省，Kavita 的 config 是相对程序目录找的。要是服务起不来，先看 <code>journalctl -u kavita</code>，多半是端口被占或者书库目录没读权限——跑服务的用户得能读到 <code>library</code> 里的文件，权限给不够时扫描结果就是一片空白，日志里也不会大声嚷嚷。</p>
+<p>这东西带账号登录，要挂到公网就别裸奔5000端口，前面套一层 HTTPS 反代。Caddy 两行就够，证书它自己办：</p>
+<pre tabindex="0"><code class="language-bash"># Caddyfile
+books.你的域名 {
+    reverse_proxy 127.0.0.1:5000
+}
+</code></pre>
+<p>最后几个我真踩到或差点踩到的点，凑一起说：库类型选错（Manga 默认关 Epub）是头号坑，扫不到书先查这个，再查文件是不是平铺在根目录被跳过；首次启动的 Fatal 日志不是错误，耐心等一分多钟；封面不显示先想想 EPUB 本身带不带封面图，Kavita 是从文件里提取的，源文件没有它也变不出来；升级二进制就是下新包解压覆盖程序文件，<code>config</code> 目录别动，覆盖前先把 config 打包备份一份，出了问题还能退回去。</p>
+<p>我自己的书不算多，Kavita 对我来说就是个带封面墙和进度记忆的书架。漫画和有声书那部分我没测，不敢说好用不好用；但就电子书这条线，从部署到翻页都顺，值得把散落的文件夹收拢过来。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <section class="post-comments" aria-labelledby="post-comments-heading" data-post-comments>
+          <h2 id="post-comments-heading">评论</h2>
+          <ul class="comment-list" role="list" aria-label="已批准的评论"></ul>
+          <p class="comment-status" data-comments-status role="status"></p>
+          <form class="comment-form" method="post" hidden>
+            <label>昵称（1–30 字）<input name="nickname" maxlength="60" autocomplete="nickname" required></label>
+            <label>评论（1–1000 字）<textarea name="content" maxlength="2000" rows="4" required></textarea></label>
+            <input type="hidden" name="website" value="">
+            <div class="comment-actions">
+              <button type="submit">提交评论</button>
+              <p class="comment-status" role="status"></p>
+            </div>
+          </form>
+          <noscript><p>请启用 JavaScript 以查看或提交评论。</p></noscript>
+        </section>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/12" rel="prev"><span>上一篇</span>把常用命令做成网页按钮：OliveTin 上手记</a></li>
+            <li class="next-post"><a href="/14" rel="next"><span>下一篇</span>家里杂事别靠脑子记：把 Vikunja 装上之后的样子</a></li>
+          </ul>
+        </nav>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside>
+        <section class="sidebar-platforms" aria-label="其他平台">
+          <p>也在这些地方写</p>
+          <div class="sidebar-platform-links">
+            <a href="https://www.zhihu.com/column/c_2115899111614502118" title="知乎专栏" aria-label="知乎专栏" target="_blank" rel="noopener"><img src="/images/platform-icons/zhihu.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://juejin.cn/user/1615602568397068" title="掘金" aria-label="掘金" target="_blank" rel="noopener"><img src="/images/platform-icons/juejin.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://www.cnblogs.com/bdyw" title="博客园" aria-label="博客园" target="_blank" rel="noopener"><img src="/images/platform-icons/cnblogs.png" alt="" width="30" height="30" loading="lazy"></a>
+            <a href="https://sspai.com/u/nvrcb1sn" title="少数派" aria-label="少数派" target="_blank" rel="noopener"><img src="/images/platform-icons/sspai.png" alt="" width="30" height="30" loading="lazy"></a>
+          </div>
+        </section>
+      </div></aside>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.a320be58.js" defer></script>
+</body>
+</html>

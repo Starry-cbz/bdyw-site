@@ -16,7 +16,9 @@
     {"source": "/posts/trek.html", "destination": "/9", "statusCode": 301},
     {"source": "/posts/langbot.html", "destination": "/10", "statusCode": 301},
     {"source": "/posts/gotify.html", "destination": "/11", "statusCode": 301},
-    {"source": "/posts/olivetin.html", "destination": "/12", "statusCode": 301}
+    {"source": "/posts/olivetin.html", "destination": "/12", "statusCode": 301},
+    {"source": "/posts/kavita.html", "destination": "/13", "statusCode": 301},
+    {"source": "/posts/vikunja.html", "destination": "/14", "statusCode": 301}
   ],
   "rewrites": [
     {"source": "/styles.1628c7d3.css", "destination": "/styles.css"},
@@ -44,6 +46,8 @@
     {"source": "/9", "destination": "/posts/trek.html"},
     {"source": "/10", "destination": "/posts/langbot.html"},
     {"source": "/11", "destination": "/posts/gotify.html"},
-    {"source": "/12", "destination": "/posts/olivetin.html"}
+    {"source": "/12", "destination": "/posts/olivetin.html"},
+    {"source": "/13", "destination": "/posts/kavita.html"},
+    {"source": "/14", "destination": "/posts/vikunja.html"}
   ]
 }
