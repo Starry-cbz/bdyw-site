@@ -125,6 +125,12 @@ a:hover, button:hover { color: var(--link); }
 .sidebar-promo .hosting-copy p { font-size: 12px; line-height: 1.65; }
 .sidebar-promo .hosting-offer { grid-column: 1 / -1; }
 .sidebar-promo .hosting-button { grid-column: 1 / -1; }
+.sidebar-platforms { display: grid; gap: 10px; }
+.sidebar-platforms p { color: var(--muted); font-size: 13px; }
+.sidebar-platform-links { display: flex; align-items: center; gap: 12px; }
+.sidebar-platform-links a { display: block; border-radius: 6px; transition: opacity .18s, transform .16s; }
+.sidebar-platform-links svg { display: block; width: 30px; height: 30px; }
+.sidebar-platform-links a:hover { opacity: .85; transform: translateY(-2px); }
 .page-with-sidebar { display: grid; grid-template-columns: minmax(0, 1fr) 255px; column-gap: 68px; align-items: start; }
 .page-with-sidebar > article { min-width: 0; }
 .page-with-sidebar > .site-sidebar { grid-column: 2; grid-row: 1; }
