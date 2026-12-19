@@ -3,33 +3,114 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="从安装 1Panel、配置面板访问权限，到装好第一个应用并设置定时备份。">
-  <title>宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="装完面板，先记下随机端口和安全入口。应用目录每天凌晨备份一次，我留了七份。">
+  <title>用 1Panel 装 Halo，顺手配好每天的备份 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用 1Panel 装 Halo，顺手配好每天的备份 · 半吊子运维">
+  <meta property="og:description" content="装完面板，先记下随机端口和安全入口。应用目录每天凌晨备份一次，我留了七份。">
+  <meta property="og:url" content="https://bdyw.tech/2">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/2">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用</h1>
-        <time class="date" datetime="2026-12">2026 年 12 月</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#operations">服务器运维</a>
+        </nav>
+        <h1>用 1Panel 装 Halo，顺手配好每天的备份</h1>
+        <div class="article-meta">
+          <time datetime="2026-12">2026 年 12 月</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Linux</li>
+            <li>管理面板</li>
+            <li>备份</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/1panel.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
-<p>我那台2核2G的服务器以前装的宝塔，面板本身就吃掉一大块内存，广告还多，功能用不上的占一大半。后来换成 1Panel，国产开源的 Linux 运维面板，界面干净，应用商店一键装 Docker 应用，网站、数据库、容器、计划任务都在一个面板里管。这篇从准备服务器开始，一步一步走完安装、登录、安全设置，再到装好第一个应用，新手照着抄就行。</p>
-<h2>一、准备工作</h2>
-<p>需要一台 Linux 服务器，Ubuntu、Debian、CentOS、Rocky 都行，配置1核1G起步，面板本身很轻量。我这台2核2G跑着面板加几个容器还很宽裕，预算有限的话1核2G也完全够用。</p>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/1panel/img-dash.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/1panel/img-dash.webp" alt="1Panel 后台概览" width="1010" height="535" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#prerequisites">一、准备工作</a></li>
+            <li><a href="#install">二、一行命令安装</a></li>
+            <li><a href="#port">三、放行端口</a></li>
+            <li><a href="#first-login">四、首次登录</a></li>
+            <li><a href="#security">五、安全设置</a></li>
+            <li><a href="#apps">六、应用商店装第一个应用</a></li>
+            <li><a href="#backup">七、计划任务和备份</a></li>
+            <li><a href="#commands">八、常用命令</a></li>
+            <li><a href="#faq">九、常见问题</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>我开面板最常做的事就两样，装应用、看备份。换到 1Panel，第一件事是从应用商店装一个 Halo 博客，第二件事就是去「计划任务」里设好每天凌晨的备份。</p>
+<h2 id="prerequisites">一、准备工作</h2>
+<p>需要一台 Linux 服务器，Ubuntu、Debian、CentOS、Rocky 都行。面板本身占用不算大；还要装数据库或其他应用的话，按实际负载预留内存和磁盘空间。</p>
 <p>系统建议选 Ubuntu 22.04 或 24.04，教程和报错信息网上最多。服务器如果是刚开的，什么都不用装，Docker 安装脚本会自动装好。手里只有 Windows 电脑也没关系，SSH 工具用系统自带的终端或者 FinalShell、Xshell 都可以。</p>
 <p>还有一个容易忘的：云服务器有安全组（防火墙），面板端口装完要去控制台放行，不然浏览器打不开。先记着这事，装完我再提醒。</p>
-<h2>二、一行命令安装</h2>
+<h2 id="install">二、一行命令安装</h2>
 <p>SSH 登录服务器，先切到 root 或者用 sudo，执行官方安装脚本：</p>
 <pre tabindex="0"><code class="language-bash">curl -sSL https://resource.fit2cloud.com/1panel/package/quick_start.sh -o quick_start.sh &amp;&amp; sudo bash quick_start.sh
 </code></pre>
@@ -43,72 +124,72 @@
 面板密码: xxxxxxxx
 </code></pre>
 <figure>
-  <a href="../images/1panel/img-install.webp" aria-label="查看大图：安装过程">
-    <img src="../images/1panel/img-install.webp" alt="安装过程" width="1190" height="480" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-install.webp" aria-label="查看大图：安装过程">
+    <img src="/images/1panel/img-install.webp" alt="安装过程" width="1190" height="480" loading="lazy" decoding="async">
   </a>
   <figcaption>安装过程</figcaption>
 </figure>
 <p>注意地址后面那串安全入口（示例里是 panel，实际是随机字符），相当于多一层门禁，不知道入口连登录页都看不到。这个地址和密码先存到密码管理器里，别只留在终端滚动记录里，关掉窗口就找不回来了，当然真忘了后面有找回命令。</p>
-<h2>三、放行端口</h2>
+<h2 id="port">三、放行端口</h2>
 <p>浏览器打不开面板，十有八九是端口没放行。去云服务器控制台找到安全组（有的叫防火墙），添加一条入站规则：协议 TCP，端口填安装时生成的面板端口，来源先填 0.0.0.0/0 能打开再说，后面做安全加固时再收紧。</p>
 <p>服务器本机如果开了 ufw 或者 firewalld，也要放行：</p>
 <pre tabindex="0"><code class="language-bash">sudo ufw allow 18080/tcp
 </code></pre>
 <p>端口号换成你自己的。</p>
-<h2>四、首次登录</h2>
+<h2 id="first-login">四、首次登录</h2>
 <p>浏览器打开面板地址，输入账号密码，勾上同意协议，点登录。</p>
 <figure>
-  <a href="../images/1panel/img-login.webp" aria-label="查看大图：登录页">
-    <img src="../images/1panel/img-login.webp" alt="登录页" width="1200" height="596" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-login.webp" aria-label="查看大图：登录页">
+    <img src="/images/1panel/img-login.webp" alt="登录页" width="1200" height="596" loading="lazy" decoding="async">
   </a>
   <figcaption>登录页</figcaption>
 </figure>
 <p>进来先别急着装东西，先去左侧「面板设置」把面板密码改成自己的，随机生成的太长记不住，改完存密码管理器。面板用户也可以顺手改掉，默认的 admin 太好猜。</p>
 <p>概览页能看到 CPU、内存、负载、磁盘的实时状态，还有网站、数据库、已安装应用的数量统计。半夜服务器报警，先打开这里看一眼，基本能判断是哪个容器在吃资源。</p>
 <figure>
-  <a href="../images/1panel/img-dash.webp" aria-label="查看大图：概览">
-    <img src="../images/1panel/img-dash.webp" alt="概览" width="1010" height="535" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-dash.webp" aria-label="查看大图：概览">
+    <img src="/images/1panel/img-dash.webp" alt="概览" width="1010" height="535" loading="lazy" decoding="async">
   </a>
   <figcaption>概览</figcaption>
 </figure>
-<h2>五、安全设置</h2>
+<h2 id="security">五、安全设置</h2>
 <figure>
-  <a href="../images/1panel/img-settings.webp" aria-label="查看大图：面板设置">
-    <img src="../images/1panel/img-settings.webp" alt="面板设置" width="1150" height="615" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-settings.webp" aria-label="查看大图：面板设置">
+    <img src="/images/1panel/img-settings.webp" alt="面板设置" width="1150" height="615" loading="lazy" decoding="async">
   </a>
   <figcaption>面板设置</figcaption>
 </figure>
 <p>面板设置里几个建议改的，逐个说：</p>
 <p>面板用户和密码改成自己的，上面说过了。安全入口保持开启，别为了方便关掉，入口字符串可以改成自己记得住的。超时时间默认86400秒，也就是一整天不操作才退出，太长了，我改成了3600，离开一小时自动退出。面板别名随便改，不影响使用。</p>
 <figure>
-  <a href="../images/1panel/img-security.webp" aria-label="查看大图：安全设置">
-    <img src="../images/1panel/img-security.webp" alt="安全设置" width="1200" height="543" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-security.webp" aria-label="查看大图：安全设置">
+    <img src="/images/1panel/img-security.webp" alt="安全设置" width="1200" height="543" loading="lazy" decoding="async">
   </a>
   <figcaption>安全设置</figcaption>
 </figure>
 <p>面板设置切到「安全」页签，面板端口、安全入口、授权 IP、域名绑定、面板 SSL 都在这里。授权 IP 填上自己家的 IP，别人连登录页都打不开；有域名的话打开面板 SSL 就能用 HTTPS 访问。</p>
 <p>面板本身是 HTTP 访问，密码在网络上是明文传输的，公网长期用建议套一层 HTTPS：有域名的话，在面板「网站」里建一个反向代理站点指向面板端口，申请免费证书就行；没域名就把安全组里放行的来源改成只允许自己家的 IP，别人连端口都摸不到。两个办法选一个，别裸奔。</p>
-<h2>六、应用商店装第一个应用</h2>
+<h2 id="apps">六、应用商店装第一个应用</h2>
 <p>1Panel 最省事的是应用商店，WordPress、Halo、Alist、MySQL、Redis、Vaultwarden 这些常用应用点一下就装，参数填好它自动拉镜像、建容器、配好端口，不用自己写 docker-compose。</p>
 <p>拿装 Halo 博客举例，流程是这样的：左侧「应用商店」搜索 Halo，点安装，弹出表单让你填应用名称、端口、数据库类型。端口默认8090，没被占用就别改；数据库选内置的 H2 最省事，数据量大了再换 MySQL。点确认，等它拉完镜像，状态变成已启动，就能用 <code>http://服务器IP:8090</code> 打开博客了。同样记得去安全组放行8090端口。</p>
 <p>装应用前留意端口占用，商店里每个应用会标默认端口，和已有服务冲突就改一个。应用数据都挂在 /opt/1panel/apps 目录下，备份的时候打包这个目录就行。升级也在商店里点一下，升级前面板会自动备份，翻车了能回滚。</p>
 <p>自己写好的 docker-compose 也不用扔，左侧「容器」里有编排功能，粘贴进去就能跑，和商店装的应用统一管理。容器日志、终端、资源占用都在面板里看，不用再 SSH 进去敲 docker logs。</p>
-<h2>七、计划任务和备份</h2>
+<h2 id="backup">七、计划任务和备份</h2>
 <figure>
-  <a href="../images/1panel/img-cron.webp" aria-label="查看大图：计划任务">
-    <img src="../images/1panel/img-cron.webp" alt="计划任务" width="1200" height="408" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-cron.webp" aria-label="查看大图：计划任务">
+    <img src="/images/1panel/img-cron.webp" alt="计划任务" width="1200" height="408" loading="lazy" decoding="async">
   </a>
   <figcaption>计划任务</figcaption>
 </figure>
 <p>左侧「计划任务」可以定时备份网站、数据库和应用目录，还能推送到对象存储或者 WebDAV。我的设置是每天凌晨备份一次应用目录，保留7份。服务器这东西，平时不用备份，出事的时候没备份就是灾难，这个功能建议装好面板第一天就配上。</p>
 <figure>
-  <a href="../images/1panel/img-toolbox.webp" aria-label="查看大图：工具箱">
-    <img src="../images/1panel/img-toolbox.webp" alt="工具箱" width="900" height="325" loading="lazy" decoding="async">
+  <a href="/images/1panel/img-toolbox.webp" aria-label="查看大图：工具箱">
+    <img src="/images/1panel/img-toolbox.webp" alt="工具箱" width="900" height="325" loading="lazy" decoding="async">
   </a>
   <figcaption>工具箱</figcaption>
 </figure>
-<p>工具箱里还有几个实用功能：Swap 设置（小内存机器加1G Swap 能救命）、Fail2ban 防 SSH 爆破、缓存清理、进程守护。1核1G的机器装完面板先去工具箱把 Swap 打开，装应用的时候不容易被系统杀进程。</p>
-<h2>八、常用命令</h2>
+<p>工具箱里还有几个实用功能：Swap 设置、Fail2ban 防 SSH 爆破、缓存清理、进程守护。内存紧张时可以配置 Swap 缓解峰值压力，但它不能代替足够的物理内存。</p>
+<h2 id="commands">八、常用命令</h2>
 <p>面板偶尔抽风或者密码忘了，SSH 里用 1pctl 管理：</p>
 <pre tabindex="0"><code class="language-bash">1pctl status            # 查看面板状态
 1pctl restart           # 重启面板
@@ -117,31 +198,58 @@
 1pctl update port       # 修改面板端口
 </code></pre>
 <p>面板升级在界面右下角有更新提示，点一下自动升级，升级前它会自己备份。卸载的话执行 <code>1pctl uninstall</code>，会问你要不要保留数据。</p>
-<h2>九、常见问题</h2>
+<h2 id="faq">九、常见问题</h2>
 <p>装完打不开面板：先查安全组放行了没有，再 SSH 里 <code>1pctl status</code> 看面板是不是在运行，最后确认地址里的安全入口没抄错。</p>
 <p>应用商店列表是空的：点右上角「更新应用列表」手动同步一次，服务器网络到不了官方源的话多试两次。</p>
 <p>装应用卡在拉取镜像：国内拉 Docker Hub 经常慢，面板「容器-配置」里可以设置镜像加速地址，填一个可用的加速源再重试。</p>
-<p>内存占用高：概览页看是哪个容器吃的，数据库类应用最吃内存，1G内存的机器别同时跑 MySQL 和一堆应用，Swap 打开能缓解。</p>
-<h2>小结</h2>
-<p>1Panel 适合不想记一堆 Docker 命令、又嫌宝塔臃肿的人。面板轻量、应用商店齐全、备份恢复都在界面里完成，我这台机器换过来之后就没再 SSH 手敲 compose 了。</p>
+<p>内存占用高：概览页看是哪个容器吃的。数据库和应用数量都会影响用量，先停掉不需要的服务，再按实际负载调整资源；Swap 只能缓解短时峰值。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/1" rel="prev"><span>上一篇</span>用 Beszel 查昨晚三点的卡顿</a></li>
+            <li class="next-post"><a href="/3" rel="next"><span>下一篇</span>从文件传输助手搬到 Memos</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="memos.html" rel="prev">碎碎念别再发给文件传输助手了，Memos 部署记录</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="beszel.html" rel="next">服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

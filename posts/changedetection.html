@@ -3,30 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="定时检查项目发布页和官网公告，用过滤规则只给关心的变化发通知。">
-  <title>不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="拿 Hacker News 试了两次，差异页就被点赞数和评论数刷满了。后来把监控范围缩到一小块，再用 ntfy 发通知。">
+  <title>changedetection.io 怎么只盯公告标题 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="changedetection.io 怎么只盯公告标题 · 半吊子运维">
+  <meta property="og:description" content="拿 Hacker News 试了两次，差异页就被点赞数和评论数刷满了。后来把监控范围缩到一小块，再用 ntfy 发通知。">
+  <meta property="og:url" content="https://bdyw.tech/7">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/7">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着</h1>
-        <time class="date" datetime="2026-12-16">2026 年 12 月 16 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#automation">自动化与协作</a>
+        </nav>
+        <h1>changedetection.io 怎么只盯公告标题</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-16">2026 年 12 月 16 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Docker</li>
+            <li>网页监控</li>
+            <li>通知</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/changedetection.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/changedetection/img-home.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/changedetection/img-home.webp" alt="changedetection.io 网页监控列表" width="1200" height="635" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">部署，compose 一份就够</a></li>
+            <li><a href="#watch-list">加监控，先想清楚盯什么</a></li>
+            <li><a href="#notifications">用 Apprise 把通知发到手机</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>有几个页面我是真不想天天打开看：盯着的开源项目发没发新版、某个官网公告栏有没有新通知、想买的东西降价补货没有。收藏夹里存着，想起来刷一下，想不起来就错过。RSS 能解决一部分，可很多页面压根没有 RSS，就是个普通网页。</p>
-<p>changedetection.io 干的就是这件事：你把网址丢给它，它按你设的间隔去抓页面，跟上次的快照逐行比，变了就发通知，还能点进去看具体哪几行变了。GitHub 上3万6千多星，12月11号刚发了0.71.3版，更新一直挺勤。我那台2核2G的机器上本来跑着好几个小服务，顺手又加了它，纯文本抓取不吃资源，跑起来基本没存在感。</p>
-<h2>部署，compose 一份就够</h2>
+<p>给 changedetection.io 一个网址，它就按设好的间隔去抓页面，跟上次的快照逐行比。有变化就发通知，点进去还能看具体哪几行变了。我在 0.71.3 版里只盯公告里的几行字，用纯文本抓取就够了。</p>
+<h2 id="install">部署，compose 一份就够</h2>
 <p>官方推荐 Docker，我的目录放在 <code>/opt/changedetection</code>，compose 这么写：</p>
 <pre tabindex="0"><code class="language-yaml">services:
   changedetection:
@@ -50,67 +125,95 @@ docker compose logs -f
 ./venv/bin/pip install changedetection.io==0.71.3
 ./venv/bin/changedetection.io -h 127.0.0.1 -p 5123 -d ./data
 </code></pre>
-<p>我这台机器5000端口被别的服务占着，所以用了5123，读者自己装默认5000就行。长期跑别让它挂在终端里，用 systemd 写个 unit 把上面那行命令托管起来，开机自启、挂了自动拉起。装完 curl 探一下返回200，版本也对得上：</p>
+<p>这里用 5123 是因为 5000 端口已被占用。没有冲突的话，保留默认的 5000 就行。长期跑别让它挂在终端里，用 systemd 写个 unit 把上面那行命令托管起来，开机自启、挂了自动拉起。装完 curl 探一下返回200，版本也对得上：</p>
 <figure>
-  <a href="../images/changedetection/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/changedetection/img-install.webp" alt="部署验证" width="1150" height="300" loading="lazy" decoding="async">
+  <a href="/images/changedetection/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/changedetection/img-install.webp" alt="部署验证" width="1150" height="300" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
 <p>数据目录才488K，监控列表、历史快照、通知配置全在里面，这点后面备份时会很省心。</p>
-<h2>加监控，先想清楚盯什么</h2>
+<h2 id="watch-list">加监控，先想清楚盯什么</h2>
 <p>打开首页，顶部输入框贴网址、选个分组就能加。界面有中文，浏览器语言是中文的话自动就是中文。我加了几个：两个开源项目的 releases 页、Python 下载页、Node.js 发布公告，分组分成「开源项目」和「公告」。自带还预置了 Hacker News 和它自己的更新日志，我没删，正好拿来试手。</p>
 <figure>
-  <a href="../images/changedetection/img-home.webp" aria-label="查看大图：监控列表">
-    <img src="../images/changedetection/img-home.webp" alt="监控列表" width="1200" height="635" loading="lazy" decoding="async">
+  <a href="/images/changedetection/img-home.webp" aria-label="查看大图：监控列表">
+    <img src="/images/changedetection/img-home.webp" alt="监控列表" width="1200" height="635" loading="lazy" decoding="async">
   </a>
   <figcaption>监控列表</figcaption>
 </figure>
 <p>间隔别一上来就设5分钟。发布页一天变一次都算勤快的，我设的6小时到1天；公告类3到12小时。刷太勤除了给人家服务器添堵，还容易被限流封 IP，检查失败了它会标红，反而看不清真变化。</p>
 <p>真正决定这东西好不好用的，是编辑页里的过滤。整页监控对新闻站那种页面就是灾难——Hacker News 我才检查两次，差异页里红红绿绿一大片，全是点赞数和评论数在涨：</p>
 <figure>
-  <a href="../images/changedetection/img-detail.webp" aria-label="查看大图：差异视图">
-    <img src="../images/changedetection/img-detail.webp" alt="差异视图" width="1200" height="811" loading="lazy" decoding="async">
+  <a href="/images/changedetection/img-detail.webp" aria-label="查看大图：差异视图">
+    <img src="/images/changedetection/img-detail.webp" alt="差异视图" width="1200" height="811" loading="lazy" decoding="async">
   </a>
   <figcaption>差异视图</figcaption>
 </figure>
 <p>所以盯价格、盯补货、盯公告标题这种，一定要用 CSS 选择器或 XPath 把范围缩到那一小块，只比那块的文字。编辑页里有可视化选取，点一下页面元素就能生成选择器，不用自己手写。还有「忽略文本」「触发词」两个选项也常用：页面上天天变的日期、访问量加进忽略，公告页只在出现「报名」「公示」这类词时才通知，噪音一下就少了。盯商品页的还有专门的价格/库存模式，能识别页面里的结构化价格数据，降价幅度、是否有货直接显示在列表上，这个我没合适的商品页试，就不瞎吹了。</p>
 <p>有一类页面要注意：内容靠 JS 渲染的，纯文本抓取抓不到。这时要再起一个官方的浏览器容器 <code>dgtlmoon/sockpuppetbrowser</code>，在 compose 里给主服务加环境变量 <code>PLAYWRIGHT_DRIVER_URL=ws://browser-chrome:3000</code> 指过去。内存占用会上去一截，我盯的都是发布页和公告，文本抓取够用，就没加。真要盯电商商品页，多半得加上。</p>
-<h2>通知走 Apprise，渠道多得离谱</h2>
+<h2 id="notifications">用 Apprise 把通知发到手机</h2>
 <p>光发现变化没用，得能喊到我。它的通知走 Apprise，设置页里能搜140多个服务，邮件、Telegram、企业微信、钉钉、ntfy 都在里面，填一行 URL 就算配好。我图省事配了个 ntfy，手机装个 App 订阅同一个 topic 就能收：</p>
 <figure>
-  <a href="../images/changedetection/img-notify.webp" aria-label="查看大图：通知设置">
-    <img src="../images/changedetection/img-notify.webp" alt="通知设置" width="1200" height="696" loading="lazy" decoding="async">
+  <a href="/images/changedetection/img-notify.webp" aria-label="查看大图：通知设置">
+    <img src="/images/changedetection/img-notify.webp" alt="通知设置" width="1200" height="696" loading="lazy" decoding="async">
   </a>
   <figcaption>通知设置</figcaption>
 </figure>
 <p>不想装新 App 的，邮件最稳，格式大概是 <code>mailtos://账号:密码@smtp.你的邮箱域名?to=收件地址</code>；Telegram 是 <code>tgram://机器人token/聊天ID</code>。配完点「发送测试通知」先验证一遍，别等真变化了才发现通知发不出去。通知可以全局配一份，也可以按分组、按单个监控项分别配，比如公告类发邮件留底、补货的走手机推送。通知正文模板也能改，默认就带变化前后的片段，够用了。</p>
-<p>挂域名还是 Caddy 老配方：</p>
+<p>我的 Caddy 配置指向 Compose 里映射的 5000 端口：</p>
 <pre tabindex="0"><code>watch.你的域名 {
     reverse_proxy 127.0.0.1:5000
 }
 </code></pre>
 <p>证书自动签，前面 compose 里端口只绑本机、外面只走443，再加上前面设的访问密码，这套就完整了。pip 方式同理，把反代目标换成5123。</p>
 <p>备份没什么好说的，整个 <code>data</code> 目录打包带走，恢复时放回去启动就行。快照攒久了会慢慢变大，设置里能限制每个监控保留的历史份数，盯新闻站那种高频变的建议设上。升级的话 compose 拉新镜像重建容器，数据目录不动，它自己会迁移。</p>
-<p>这种小工具最怕搭完吃灰，先想好你要盯哪几个页面，再动手不迟。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/6" rel="prev"><span>上一篇</span>用 BentoPDF 合并扫描件，文件会上传吗？</a></li>
+            <li class="next-post"><a href="/8" rel="next"><span>下一篇</span>Gately 内网试跑：反代和 WAF 拦截记录</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="gately.html" rel="prev">一个程序顶掉反代、证书、DDNS 和 WAF，我把 Gately 搭起来试了</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="bentopdf.html" rel="next">合同 PDF 不敢往在线网站传，我在自己服务器搭了 BentoPDF</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把巡检和备份命令做成网页按钮，给参数设白名单，删除旧备份前还得勾选确认。">
+  <title>把常用命令做成网页按钮：OliveTin 上手记 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="把常用命令做成网页按钮：OliveTin 上手记 · 半吊子运维">
+  <meta property="og:description" content="把巡检和备份命令做成网页按钮，给参数设白名单，删除旧备份前还得勾选确认。">
+  <meta property="og:url" content="https://bdyw.tech/12">
+  <meta property="og:image" content="https://bdyw.tech/images/olivetin/img-actions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="515">
+  <meta property="og:image:alt" content="OliveTin 动作列表">
+  <link rel="canonical" href="https://bdyw.tech/12">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#operations">服务器运维</a>
+        </nav>
+        <h1>把常用命令做成网页按钮：OliveTin 上手记</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-18">2026 年 12 月 18 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Linux</li>
+            <li>自动化</li>
+            <li>备份</li>
+          </ul>
+        </div>
+      </header>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/olivetin/img-actions.png" aria-label="查看封面大图"><img class="post-cover post-cover-wide" src="/images/olivetin/img-actions.png" alt="OliveTin 动作列表" width="1280" height="515" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#部署-一个二进制就够">部署：一个二进制就够</a></li>
+            <li><a href="#先开登录-再点按钮">先开登录，再点按钮</a></li>
+            <li><a href="#安全这块得认真说">安全这块得认真说</a></li>
+            <li><a href="#用下来的一点感受">用下来的一点感受</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>服务器上有些命令我一周要敲好几次：看磁盘还剩多少、某个服务还活着没、把某个目录打包备份。每次都得先 SSH 上去，再翻历史记录找上次敲的是哪条。其实这些命令早就固定了，变的只是我想不想打开终端。</p>
+<p>OliveTin 就是干这个的：你在配置文件里把命令一条条写好，它给你生成一个网页，每个命令是一个按钮，点一下就执行，输出直接显示在页面上。项目在 GitHub 上叫 OliveTin/OliveTin，写这篇的时候星标 3900 多，最新版是 2026 年 12 月 10 日发的 3000.24.1，版本号长得有点怪，是它自己的编号方式。</p>
+<p>先说清楚我测了什么：用官方二进制部署、配了 7 个动作、开了本地账号登录，按钮挨个点过，带参数的下拉选择和删除前的确认勾选也都试了。没测的是 OAuth2、LDAP 这类外部认证，定时执行和 webhook 触发也没碰，文章里就不替它们打包票了。</p>
+<h2 id="部署-一个二进制就够">部署：一个二进制就够</h2>
+<p>OliveTin 提供 deb、rpm 包，也有 Docker 镜像。我这次用的是官方 release 里的 linux-amd64 压缩包，解开就是一个可执行文件加一个 webui 目录，不用装任何依赖：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/olivetin &amp;&amp; cd /opt/olivetin
+curl -LO https://github.com/OliveTin/OliveTin/releases/download/3000.24.1/OliveTin-linux-amd64.tar.gz
+tar xzf OliveTin-linux-amd64.tar.gz
+mkdir -p notes backups
+</code></pre>
+<p><code>notes</code> 是我放随手记的目录，<code>backups</code> 用来存打包出来的备份文件，后面的动作会用到，你按自己的目录改就行。</p>
+<p>核心就一个 <code>config.yaml</code>，放在 <code>/opt/olivetin</code> 下。先看我配的动作部分：</p>
+<pre tabindex="0"><code class="language-yaml">listenAddressSingleHTTPFrontend: 127.0.0.1:1337
+logLevel: "INFO"
+
+actions:
+  - title: 看磁盘占用
+    icon: disk
+    exec: ["df", "-h", "/"]
+    onclick: execution-dialog
+
+  - title: 看内存和负载
+    icon: "&amp;#128200;"
+    shell: free -h; echo; uptime
+    onclick: execution-dialog
+
+  - title: 看服务状态
+    icon: "&amp;#128268;"
+    shell: systemctl is-active systemd-journald; systemctl status systemd-journald --no-pager | head -n 6
+    onclick: execution-dialog
+
+  - title: 看目录占多大
+    icon: "&amp;#128193;"
+    shell: du -sh {{ dir }}
+    onclick: execution-dialog
+    arguments:
+      - name: dir
+        title: 选个目录
+        choices:
+          - title: 笔记目录
+            value: /opt/olivetin/notes
+          - title: 备份目录
+            value: /opt/olivetin/backups
+          - title: 系统日志
+            value: /var/log
+
+  - title: 备份笔记目录
+    icon: backup
+    shell: tar czf /opt/olivetin/backups/notes-$(date +%Y%m%d-%H%M%S).tar.gz -C /opt/olivetin notes &amp;&amp; ls -lht /opt/olivetin/backups | head -n 5
+    timeout: 60
+    groups: [backup-jobs]
+    onclick: execution-dialog
+
+  - title: 看备份列表
+    icon: logs
+    shell: ls -lht /opt/olivetin/backups | head -n 10
+    onclick: execution-dialog
+
+  - title: 清理30天前的旧备份
+    icon: "&amp;#128465;"
+    shell: find /opt/olivetin/backups -name '*.tar.gz' -mtime +30 -print -delete; echo 清理完成
+    onclick: execution-dialog
+    arguments:
+      - type: confirmation
+        title: 确定要删30天前的旧备份吗？
+
+actionGroups:
+  backup-jobs:
+    maxConcurrent: 1
+    icon: backup
+</code></pre>
+<p>几个点值得说一下。<code>listenAddressSingleHTTPFrontend</code> 我故意只绑 <code>127.0.0.1</code>，原因在安全那节细说，先记住别一上来就绑 <code>0.0.0.0</code>。<code>exec</code> 是直接执行程序加参数数组，不经过 shell；<code>shell</code> 则是把整串交给 shell 跑，能用管道和 <code>&amp;&amp;</code>，但也意味着你写什么它跑什么，自己心里要有数。<code>onclick: execution-dialog</code> 表示点完把输出弹出来看，不加的话按钮闪一下就完了，看不到结果。看服务状态那条我写的是 <code>systemd-journald</code>，你换成自己要盯的服务名，比如 <code>nginx</code>、<code>docker</code> 都行。</p>
+<p><code>arguments</code> 是我最喜欢的部分。「看目录占多大」没有让用户自己输路径，而是给了三个 <code>choices</code> 下拉选项，点的人只能从你列好的目录里选，选完把对应的值填进 <code>{{ dir }}</code>。这就是 OliveTin 的安全模型核心：命令是你预先写死的，能变的部分被你圈在一个白名单里。「清理旧备份」用的是 <code>confirmation</code> 类型参数，点下去不会直接删，会先让你勾一个确认框，防手滑。备份动作还加了 <code>timeout: 60</code> 和动作组 <code>backup-jobs</code>，同一时间只允许跑一个备份，免得手快连点两下打包出两份。</p>
+<p>写完配置先别急着启动，它自带语法检查：</p>
+<pre tabindex="0"><code class="language-bash">cd /opt/olivetin/OliveTin-linux-amd64
+./OliveTin -configdir /opt/olivetin -syntaxcheck
+# 0 configuration issues found
+</code></pre>
+<p>确认没问题再启动。临时试跑直接 <code>./OliveTin -configdir /opt/olivetin</code> 就行，长期用建议写个 systemd 服务，压缩包里 <code>var/systemd/OliveTin.service</code> 有现成的模板，把 <code>ExecStart</code> 改成你的路径、加上 <code>-configdir /opt/olivetin</code>，<code>systemctl enable --now</code> 即可。我这次是图省事用 root 直接跑的，真长期用最好建个专用用户，只给它需要的目录权限——毕竟它执行的每条命令都是这个用户的权限，权限给多大，按钮的破坏力就有多大。</p>
+<h2 id="先开登录-再点按钮">先开登录，再点按钮</h2>
+<p>OliveTin 默认不要求登录，谁能打开页面谁就能点按钮。这玩意儿执行的可是真命令，所以登录必须开。它的本地账号密码存的是 Argon2id 哈希，生成哈希有个小鸡生蛋的问题：官方给了个接口，服务先跑起来，调一下接口拿到哈希，再写回配置：</p>
+<pre tabindex="0"><code class="language-bash">curl -s --json '{"password": "换成你自己的强密码"}' http://127.0.0.1:1337/api/PasswordHash
+</code></pre>
+<p>把返回的哈希填进配置，再加上这几段，然后重启服务：</p>
+<pre tabindex="0"><code class="language-yaml">authRequireGuestsToLogin: true
+authLocalUsers:
+  enabled: true
+  users:
+    - username: admin
+      usergroup: admins
+      password: "$argon2id$v=19$m=65536,t=4,p=4$这里换成接口返回的哈希"
+
+defaultPermissions:
+  view: false
+  exec: false
+  logs: false
+  kill: false
+
+accessControlLists:
+  - name: admin_acl
+    matchUsergroups: ["admins"]
+    addToEveryAction: true
+    policy:
+      showDiagnostics: true
+      showLogList: true
+    permissions:
+      view: true
+      exec: true
+      logs: true
+      kill: true
+</code></pre>
+<p><code>authRequireGuestsToLogin: true</code> 是总开关，打开后没登录的人什么都看不到。<code>defaultPermissions</code> 把默认权限全关，<code>accessControlLists</code> 再单独给 admins 组放行，等于双保险。重启后浏览器打开 <code>http://127.0.0.1:1337</code>（我绑的是本机地址，远程访问怎么弄看安全那节），就是登录页，页脚能看到版本号 3000.24.1：</p>
+<figure>
+  <a href="/images/olivetin/img-login.png" aria-label="查看大图：OliveTin 登录页，填刚建的 admin 账号">
+    <img src="/images/olivetin/img-login.png" alt="OliveTin 登录页，填刚建的 admin 账号" width="480" height="505" loading="lazy" decoding="async">
+  </a>
+  <figcaption>OliveTin 登录页，填刚建的 admin 账号</figcaption>
+</figure>
+<p>登录进去，7 个动作就是 7 张卡片，图标可以是它内置的，也可以像我这样塞个 emoji 的 HTML 实体：</p>
+<figure>
+  <a href="/images/olivetin/img-actions.png" aria-label="查看大图：动作列表，配置里写的 7 条命令变成了 7 个按钮">
+    <img src="/images/olivetin/img-actions.png" alt="动作列表，配置里写的 7 条命令变成了 7 个按钮" width="1280" height="515" loading="lazy" decoding="async">
+  </a>
+  <figcaption>动作列表，配置里写的 7 条命令变成了 7 个按钮</figcaption>
+</figure>
+<p>点「看磁盘占用」，输出直接铺在页面上，状态、耗时都标着，和在终端敲 <code>df -h /</code> 一模一样：</p>
+<figure>
+  <a href="/images/olivetin/img-exec-disk.png" aria-label="查看大图：点「看磁盘占用」后的执行结果，状态 Completed">
+    <img src="/images/olivetin/img-exec-disk.png" alt="点「看磁盘占用」后的执行结果，状态 Completed" width="1280" height="315" loading="lazy" decoding="async">
+  </a>
+  <figcaption>点「看磁盘占用」后的执行结果，状态 Completed</figcaption>
+</figure>
+<p>「看目录占多大」点下去先弹表单，下拉里只有我预设的三个目录，选「系统日志」再点 Start，出来的是 <code>8.1M /var/log</code>。注意这里没有输入框让你自由发挥，这正是它和网页版终端的本质区别：网页终端是把 shell 搬上网，谁进来谁能敲任何命令；OliveTin 是你提前把能敲的命令枚举完，访客只能在菜单里点菜。</p>
+<figure>
+  <a href="/images/olivetin/img-arg-dir.png" aria-label="查看大图：带参数的动作会先弹表单，目录只能从预设的三个里选">
+    <img src="/images/olivetin/img-arg-dir.png" alt="带参数的动作会先弹表单，目录只能从预设的三个里选" width="900" height="395" loading="lazy" decoding="async">
+  </a>
+  <figcaption>带参数的动作会先弹表单，目录只能从预设的三个里选</figcaption>
+</figure>
+<p>「备份笔记目录」点一下，<code>backups</code> 里就多了一个带时间戳的 <code>notes-20261218-023642.tar.gz</code>，命令里顺手 <code>ls</code> 了一下，所以结果页直接能看到新文件。回终端用 <code>tar tzf</code> 验过，三个笔记文件都在包里，不是空包。</p>
+<figure>
+  <a href="/images/olivetin/img-backup.png" aria-label="查看大图：备份动作执行完，结果页直接列出刚生成的压缩包">
+    <img src="/images/olivetin/img-backup.png" alt="备份动作执行完，结果页直接列出刚生成的压缩包" width="1280" height="315" loading="lazy" decoding="async">
+  </a>
+  <figcaption>备份动作执行完，结果页直接列出刚生成的压缩包</figcaption>
+</figure>
+<p>「清理30天前的旧备份」点下去，Start 按钮是灰的，必须先勾上确认框才能点。我这次没有 30 天前的旧文件，它就老老实实输出一句「清理完成」，没误删刚备份的那个。危险动作都建议加这个确认，成本就一行配置。</p>
+<figure>
+  <a href="/images/olivetin/img-confirm.png" aria-label="查看大图：删除类动作要先勾确认框，Start 按钮才会亮">
+    <img src="/images/olivetin/img-confirm.png" alt="删除类动作要先勾确认框，Start 按钮才会亮" width="900" height="345" loading="lazy" decoding="async">
+  </a>
+  <figcaption>删除类动作要先勾确认框，Start 按钮才会亮</figcaption>
+</figure>
+<p>左上角菜单里有「日志」，每次执行谁点的、什么时候点的、成功没成功都记着。以后要是配了多人账号，谁手贱点了重启服务，翻日志能找到人。</p>
+<figure>
+  <a href="/images/olivetin/img-logs.png" aria-label="查看大图：执行日志列表，每次点击都有记录">
+    <img src="/images/olivetin/img-logs.png" alt="执行日志列表，每次点击都有记录" width="1280" height="635" loading="lazy" decoding="async">
+  </a>
+  <figcaption>执行日志列表，每次点击都有记录</figcaption>
+</figure>
+<p>终端里我也留了个验证习惯：语法检查输出 <code>0 configuration issues found</code>，<code>ss -tlnp | grep 1337</code> 能看到它确实只监听在 <code>127.0.0.1:1337</code>，备份文件也在。网页上看着对、终端里再对一遍，心里踏实。</p>
+<figure>
+  <a href="/images/olivetin/img-terminal.png" aria-label="查看大图：终端验证：配置无误、只监听本机地址、备份包内容完整">
+    <img src="/images/olivetin/img-terminal.png" alt="终端验证：配置无误、只监听本机地址、备份包内容完整" width="1124" height="412" loading="lazy" decoding="async">
+  </a>
+  <figcaption>终端验证：配置无误、只监听本机地址、备份包内容完整</figcaption>
+</figure>
+<h2 id="安全这块得认真说">安全这块得认真说</h2>
+<p>OliveTin 的定位决定了它是个高危工具：一个能执行 shell 命令的网页。它的设计本身是克制的——命令白名单、参数类型校验、确认勾选、ACL、执行日志，该有的都有。但这些防的是「点按钮的人乱来」，防不了「不该进来的人进来了」。所以部署时几条底线别破：</p>
+<p>第一，别把 1337 端口直接暴露到公网。我绑 <code>127.0.0.1</code> 就是这个道理：外面根本连不上这个端口。想在外网用，就套一层反向代理加 HTTPS，用 Caddy 一行搞定，证书它自动申请：</p>
+<pre tabindex="0"><code class="language-caddyfile">olive.example.com {
+    reverse_proxy 127.0.0.1:1337
+}
+</code></pre>
+<p>这样公网只能通过加密的域名进来，1337 本身还是只对本机开放。或者干脆不挂公网，放内网、放 Tailscale 这类组网里，自己设备能访问就行，我个人更倾向这种，少一个公网入口少一份心。</p>
+<p>第二，登录必须开，密码要强。上面那套 <code>authRequireGuestsToLogin</code> 加 ACL 就是为这个。默认配置里其实带了个演示模式，访客能点几个无害按钮，那是给官网 demo 用的，你自己的实例别学。</p>
+<p>第三，动作本身要克制。能用 <code>exec</code> 数组就别用 <code>shell</code> 字符串，能给 <code>choices</code> 下拉就别给自由文本输入；真要自由输入，用它带的类型校验（比如 <code>ascii_identifier</code> 只允许字母数字下划线），别用无限制的文本类型直接拼进 shell。删除、重启这类动作加确认勾选，再加个 <code>timeout</code> 和并发限制。还有运行用户权限，前面说了，别用 root 长期跑。</p>
+<p>做到这几条，OliveTin 的风险基本就收敛到「账号密码别泄露」这一件事上，和其他自托管服务一个量级。</p>
+<h2 id="用下来的一点感受">用下来的一点感受</h2>
+<p>界面谈不上好看，就是朴素的卡片加按钮，但中文翻译是全的。改配置不用重启服务，它盯着文件自动重载，日志里会打一行 <code>Reloading cfg source</code>，增删动作保存完刷新页面就生效，这点我挺喜欢。</p>
+<p>它适合的场景很明确：你有一批固定命令想随手点，比如给家里人留个「重启路由器」按钮、给自己留个巡检面板。它不适合替代 SSH，真要排查问题还是得上终端。备份就是 <code>config.yaml</code> 一个文件，升级换个新二进制、语法检查跑一遍就行，轻量得不像个「平台」。</p>
+<p>如果你也厌倦了为一条 <code>df -h</code> 先开 SSH，OliveTin 值得在机器上占个小位置。记得先把登录和监听地址配对，再开始往里加按钮，顺序别反了。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/11" rel="prev"><span>上一篇</span>脚本跑完没人告诉我：自托管 Gotify 收通知</a></li>
+          </ul>
+        </nav>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
+</body>
+</html>

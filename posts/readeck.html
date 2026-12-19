@@ -3,30 +3,107 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用 Readeck 保存网页正文，接上浏览器扩展，书签、划线和阅读进度都留在自己的服务器上。">
-  <title>Pocket 关了之后，我把稍后读搬回了自己服务器 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="手动贴了两天链接，还是装了浏览器扩展。再打开一篇读到一半的文章，划线和进度都在。">
+  <title>Pocket 关停后，我用 Readeck 存长文 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Pocket 关停后，我用 Readeck 存长文 · 半吊子运维">
+  <meta property="og:description" content="手动贴了两天链接，还是装了浏览器扩展。再打开一篇读到一半的文章，划线和进度都在。">
+  <meta property="og:url" content="https://bdyw.tech/4">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/4">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>Pocket 关了之后，我把稍后读搬回了自己服务器</h1>
-        <time class="date" datetime="2026-12-14">2026 年 12 月 14 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>Pocket 关停后，我用 Readeck 存长文</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-14">2026 年 12 月 14 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>systemd</li>
+            <li>稍后读</li>
+            <li>书签</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/readeck.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/readeck/img-unread.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/readeck/img-unread.webp" alt="Readeck 未读文章列表" width="1200" height="596" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">下载，就一个文件</a></li>
+            <li><a href="#systemd">systemd 托管，别裸跑</a></li>
+            <li><a href="#browser-extension">存文章靠扩展，这步别漏</a></li>
+            <li><a href="#https">反代上 HTTPS</a></li>
+            <li><a href="#backup">备份和几个小提醒</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>收藏夹里存了几百篇文章，真回头看的没几篇，这个我认。但存这个动作本身不能没有，看到长文先存下来、晚上慢慢看，已经是习惯了。Pocket 关停那阵子我才发现，习惯押在别人服务上有多被动，导出链接、找替代品，折腾了好几天。</p>
-<p>最后换的是 Readeck，开源的稍后读，单个二进制文件，数据存本地 SQLite，不用单独配数据库。我那台2核2G的机器上本来就跑着好几个小服务，Readeck 塞进去几乎没感觉，内存占用小得可以忽略。这篇把部署完整走一遍，照着抄十几分钟的事。</p>
-<h2>下载，就一个文件</h2>
+<p>最后换的是 Readeck，开源的稍后读，单个二进制文件，数据存本地 SQLite，不用单独配数据库。用下来内存占用也很低。装好后我先给浏览器加了扩展，看到长文点一下就能收进未读列表。</p>
+<h2 id="install">下载，就一个文件</h2>
 <p>服务器是 Ubuntu 24.04。Readeck 不依赖 Docker，x86_64 和 ARM64 都有对应包，直接拉二进制：</p>
 <pre tabindex="0"><code class="language-bash">mkdir -p /opt/readeck/data &amp;&amp; cd /opt/readeck
 curl -L -o readeck https://codeberg.org/readeck/readeck/releases/download/0.22.2/readeck-0.22.2-linux-amd64
@@ -43,7 +120,7 @@ host = &quot;127.0.0.1&quot;
 port = 8000
 </code></pre>
 <p>只监听本机8000端口，公网访问走后面的反代，别图省事直接把8000暴露出去，带账号的服务明文挂公网，密码等于裸奔。</p>
-<h2>systemd 托管，别裸跑</h2>
+<h2 id="systemd">systemd 托管，别裸跑</h2>
 <p>二进制直接 <code>./readeck serve</code> 也能跑，但关了终端就没了，重启机器也不会自己回来。写个服务文件 <code>/etc/systemd/system/readeck.service</code>：</p>
 <pre tabindex="0"><code class="language-ini">[Unit]
 Description=Readeck
@@ -59,71 +136,101 @@ WantedBy=multi-user.target
 </code></pre>
 <p>然后 <code>systemctl daemon-reload &amp;&amp; systemctl enable --now readeck</code>，起来之后我习惯 curl 探一下，本机访问返回303跳登录页，就是活着的：</p>
 <figure>
-  <a href="../images/readeck/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/readeck/img-install.webp" alt="部署验证" width="1200" height="243" loading="lazy" decoding="async">
+  <a href="/images/readeck/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/readeck/img-install.webp" alt="部署验证" width="1200" height="243" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
 <p>第一次打开会让你建管理员账号，界面有中文，跟着向导走完就能存文章了。未读列表长这样，卡片式，存的时候正文会被抓下来排成干净的阅读版式，广告弹窗全没了：</p>
 <figure>
-  <a href="../images/readeck/img-unread.webp" aria-label="查看大图：未读列表">
-    <img src="../images/readeck/img-unread.webp" alt="未读列表" width="1200" height="596" loading="lazy" decoding="async">
+  <a href="/images/readeck/img-unread.webp" aria-label="查看大图：未读列表">
+    <img src="/images/readeck/img-unread.webp" alt="未读列表" width="1200" height="596" loading="lazy" decoding="async">
   </a>
   <figcaption>未读列表</figcaption>
 </figure>
-<h2>存文章靠扩展，这步别漏</h2>
+<h2 id="browser-extension">存文章靠扩展，这步别漏</h2>
 <p>光有服务端不够，存文章主要靠浏览器扩展。Chrome 和 Firefox 商店搜 Readeck 都有官方的，装好填上自己服务器地址和账号，看到长文点一下图标就存进来了，也能只存选中的一段。我一开始没装扩展，手动复制链接往里贴，贴了两天就烦了，装上之后才是真的顺手。</p>
 <p>标签在保存时就能打，我打得随手，周刊、菜谱、自托管这些，少数几条忘了打也无所谓，搜索是全文搜索，记得文章里提过哪个词就能捞回来：</p>
 <figure>
-  <a href="../images/readeck/img-labels.webp" aria-label="查看大图：标签">
-    <img src="../images/readeck/img-labels.webp" alt="标签" width="1150" height="435" loading="lazy" decoding="async">
+  <a href="/images/readeck/img-labels.webp" aria-label="查看大图：标签">
+    <img src="/images/readeck/img-labels.webp" alt="标签" width="1150" height="435" loading="lazy" decoding="async">
   </a>
   <figcaption>标签</figcaption>
 </figure>
 <p>读长文时选中一段话就能高亮，之后在高亮页集中看，写东西找素材的时候翻一翻，比回原文里捞快得多。读到一半关掉，下次打开进度还在，这点对长文太重要，以前用浏览器收藏夹，读到哪全靠记性：</p>
 <figure>
-  <a href="../images/readeck/img-highlights.webp" aria-label="查看大图：划线高亮">
-    <img src="../images/readeck/img-highlights.webp" alt="划线高亮" width="1200" height="408" loading="lazy" decoding="async">
+  <a href="/images/readeck/img-highlights.webp" aria-label="查看大图：划线高亮">
+    <img src="/images/readeck/img-highlights.webp" alt="划线高亮" width="1200" height="408" loading="lazy" decoding="async">
   </a>
   <figcaption>划线高亮</figcaption>
 </figure>
 <p>手机上不用装客户端，浏览器打开加到主屏幕就行，界面适配得不错，通勤路上清一两篇短的刚好：</p>
 <figure class="narrow">
-  <a href="../images/readeck/img-mobile.webp" aria-label="查看大图：手机上打开">
-    <img src="../images/readeck/img-mobile.webp" alt="手机上打开" width="500" height="675" loading="lazy" decoding="async">
+  <a href="/images/readeck/img-mobile.webp" aria-label="查看大图：手机上打开">
+    <img src="/images/readeck/img-mobile.webp" alt="手机上打开" width="500" height="675" loading="lazy" decoding="async">
   </a>
   <figcaption>手机上打开</figcaption>
 </figure>
 <p>阅读界面本身没什么花哨的，就是干净。字号、行距、主题都能调，我习惯调大一号字、开深色，晚上看不刺眼。读完的文章归档掉，未读列表保持清爽，不然存几百篇全堆在未读里，看着就没动力清，跟收藏夹吃灰是一个下场。收藏和归档是分开的，真正想留的点个收藏，归档了也能在收藏里找到。</p>
 <p>导出也给了，设置里能把书签导成文件。自己搭的东西还有导出，这个态度我挺喜欢，数据进得来也出得去，不绑架你。</p>
-<h2>反代上 HTTPS</h2>
+<h2 id="https">反代上 HTTPS</h2>
 <p>前面说了只监听本机，公网走反代。我用 Caddy，配置就几行，证书自动签：</p>
 <pre tabindex="0"><code>read.你的域名 {
     reverse_proxy 127.0.0.1:8000
 }
 </code></pre>
 <p>域名解析到服务器，Caddy 重载一下就能用 https 访问了。Nginx 也一样，原理相同，看你机器上现成装的是哪个，别为了一个服务再装一套。</p>
-<h2>备份和几个小提醒</h2>
-<p>数据全在 <code>/opt/readeck/data</code> 里，SQLite 文件加上抓下来的图片，我这用了段时间也就几百兆。每周自动把这个目录同步一份到本地，换机器的时候目录拷过去、二进制放好，收藏、划线、进度全都在，不用再经历一次服务关停对着导出链接发愁。</p>
-<p>抓取成功率不是百分之百，有些排版花哨的站点会抓错段落，个别公众号文章容易翻车，抓错了点原链接回去看就行。它没有离线 App，地铁里没信号就只能干瞪眼，这点确实不如以前的 Pocket，但数据在自己手里，对我更重要。</p>
+<h2 id="backup">备份和几个小提醒</h2>
+<p>备份时我会把 <code>/opt/readeck/data</code> 整个目录带走。光拿 SQLite 文件，文章里抓下来的图片就丢了。连图一起算，我这里有几百兆。</p>
+<p>偶尔碰到排版复杂的网页，尤其是公众号文章，Readeck 会漏掉几段，得点原链接回去读。</p>
+<p>坐地铁时我还是挺怀念 Pocket 的离线阅读。现在手机主屏幕上的 Readeck 只是个网页入口。没信号的时候，文章明明已经存好了，想再打开一篇却得等网络回来。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/3" rel="prev"><span>上一篇</span>从文件传输助手搬到 Memos</a></li>
+            <li class="next-post"><a href="/5" rel="next"><span>下一篇</span>LibreDesk 的共享收件箱</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="libredesk.html" rel="prev">客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="memos.html" rel="next">碎碎念别再发给文件传输助手了，Memos 部署记录</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

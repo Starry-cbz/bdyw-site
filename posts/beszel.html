@@ -3,31 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="配置 Beszel Hub 和 Agent，用资源曲线排查卡顿，再把告警发到手机。">
-  <title>服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="用 Beszel 记下 CPU 和内存曲线。Hub 收数据，Agent 采样，机器离线时手机也能收到通知。">
+  <title>用 Beszel 查昨晚三点的卡顿 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用 Beszel 查昨晚三点的卡顿 · 半吊子运维">
+  <meta property="og:description" content="用 Beszel 记下 CPU 和内存曲线。Hub 收数据，Agent 采样，机器离线时手机也能收到通知。">
+  <meta property="og:url" content="https://bdyw.tech/1">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/1">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>服务器半夜卡了才知道？Beszel 监控装上，CPU 内存一眼看清</h1>
-        <time class="date" datetime="2026-12">2026 年 12 月</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#operations">服务器运维</a>
+        </nav>
+        <h1>用 Beszel 查昨晚三点的卡顿</h1>
+        <div class="article-meta">
+          <time datetime="2026-12">2026 年 12 月</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>systemd</li>
+            <li>服务器监控</li>
+            <li>告警</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/beszel.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
-<p>我那台2核2G的机器上跑着好几个容器，平时没事，一到半夜就有人喊卡。以前排查全靠 SSH 上去敲 top，敲完只看到当下这一秒，昨晚三点到底是哪个进程把内存吃满的，根本查不到。</p>
-<p>后来换了 Beszel，一个开源的服务器监控，Hub 加 Agent 两个二进制文件，装完打开网页，CPU、内存、磁盘、网络、负载全是曲线，还能设阈值告警。界面有简体中文，这点对我这种懒得看英文文档的人很友好。这篇把安装、加机器、告警、反代一次写全，照着抄大概十几分钟。</p>
-<h2>先把 Hub 跑起来</h2>
-<p>准备一台 Linux 服务器就行，Hub 本身很轻，1核1G都够，它只是收数据画图。被监控的机器装 Agent，两个可以是同一台，也可以 Hub 放一台、Agent 分散到其他机器，我就是主服务器上两个都装，顺带监控另外两台小鸡。</p>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/beszel/img-list.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/beszel/img-list.webp" alt="Beszel 客户端监控总览" width="1200" height="285" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#hub">先把 Hub 跑起来</a></li>
+            <li><a href="#agent">加机器：Agent 那边一条命令</a></li>
+            <li><a href="#alerts-proxy">告警和反代，别裸奔</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>最难排查的是半夜那阵卡顿。等我早上起来看，几个容器又都好好的。以前排查全靠 SSH 上去敲 top，敲完只看到当下这一秒，昨晚三点到底是哪个进程把内存吃满的，根本查不到。</p>
+<p>后来换了 Beszel，一个开源的服务器监控，Hub 加 Agent 两个二进制文件，装完打开网页，CPU、内存、磁盘、网络、负载全是曲线，还能设阈值告警。客户端支持简体中文。下面先把 Hub 和 Agent 连起来，再配告警和反代。</p>
+<h2 id="hub">先把 Hub 跑起来</h2>
+<p>准备一台 Linux 主机运行 Hub，再在要观察的机器上安装 Agent；两者可以同机，也可以分开放。Hub 负责接收数据和展示曲线，Agent 负责采集本机状态。</p>
 <p>我习惯二进制部署，不想再为一个监控多维护一套容器。去 GitHub 的 beszel 仓库 Releases 页下对应架构的包，x86 机器下 <code>beszel_linux_amd64.tar.gz</code>，ARM 机器换 arm64 那个，别下错，下错了运行直接报 exec format error，我第一次就干过这事。</p>
 <pre tabindex="0"><code class="language-bash">mkdir -p /opt/beszel &amp;&amp; cd /opt/beszel
 curl -L -o beszel.tar.gz https://github.com/henrygd/beszel/releases/latest/download/beszel_linux_amd64.tar.gz
@@ -57,19 +132,19 @@ ss -tlnp | grep 18099
 </code></pre>
 <p>curl 返回 <code>{&quot;message&quot;:&quot;API is healthy.&quot;,&quot;code&quot;:200}</code> 就是起来了。</p>
 <figure>
-  <a href="../images/beszel/img-install.webp" aria-label="查看大图：终端里验证 Hub 已经跑起来">
-    <img src="../images/beszel/img-install.webp" alt="终端里验证 Hub 已经跑起来" width="1200" height="267" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-install.webp" aria-label="查看大图：终端里验证 Hub 已经跑起来">
+    <img src="/images/beszel/img-install.webp" alt="终端里验证 Hub 已经跑起来" width="1200" height="267" loading="lazy" decoding="async">
   </a>
   <figcaption>终端里验证 Hub 已经跑起来</figcaption>
 </figure>
 <p>云服务器记得去控制台安全组放行18099，或者后面套反代就只放行443。浏览器打开 <code>http://服务器IP:18099</code>，第一次访问会让你创建管理员账户，邮箱密码自己设，密码存密码管理器里。</p>
 <figure class="narrow">
-  <a href="../images/beszel/img-login.webp" aria-label="查看大图：首次打开创建管理员账户">
-    <img src="../images/beszel/img-login.webp" alt="首次打开创建管理员账户" width="580" height="460" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-login.webp" aria-label="查看大图：首次打开创建管理员账户">
+    <img src="/images/beszel/img-login.webp" alt="首次打开创建管理员账户" width="580" height="460" loading="lazy" decoding="async">
   </a>
   <figcaption>首次打开创建管理员账户</figcaption>
 </figure>
-<h2>加机器：Agent 那边一条命令</h2>
+<h2 id="agent">加机器：Agent 那边一条命令</h2>
 <p>登录进来是空列表，点右上角「添加系统」，弹窗里会给你公钥和令牌，还有 Docker 和二进制两种装法。我选二进制，在被监控的机器上同样下 Agent 的包：</p>
 <pre tabindex="0"><code class="language-bash">mkdir -p /opt/beszel-agent &amp;&amp; cd /opt/beszel-agent
 curl -L -o agent.tar.gz https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_linux_amd64.tar.gz
@@ -94,57 +169,88 @@ systemctl enable --now beszel-agent
 </code></pre>
 <p>回到 Hub 弹窗，名称随便起，我写的「主服务器」，主机/IP 填 Agent 机器的 IP，端口45876，点添加系统。</p>
 <figure class="narrow">
-  <a href="../images/beszel/img-add.webp" aria-label="查看大图：添加系统弹窗，公钥和令牌别发给别人">
-    <img src="../images/beszel/img-add.webp" alt="添加系统弹窗，公钥和令牌别发给别人" width="520" height="530" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-add.webp" aria-label="查看大图：添加系统弹窗，公钥和令牌别发给别人">
+    <img src="/images/beszel/img-add.webp" alt="添加系统弹窗，公钥和令牌别发给别人" width="520" height="530" loading="lazy" decoding="async">
   </a>
   <figcaption>添加系统弹窗，公钥和令牌别发给别人</figcaption>
 </figure>
 <p>等个十几秒，列表里就出现这台机器了，CPU、内存、磁盘、负载、网络、运行时间一排数据，绿点是在线。</p>
 <figure>
-  <a href="../images/beszel/img-list.webp" aria-label="查看大图：所有机器一排看完">
-    <img src="../images/beszel/img-list.webp" alt="所有机器一排看完" width="1200" height="285" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-list.webp" aria-label="查看大图：所有机器一排看完">
+    <img src="/images/beszel/img-list.webp" alt="所有机器一排看完" width="1200" height="285" loading="lazy" decoding="async">
   </a>
   <figcaption>所有机器一排看完</figcaption>
 </figure>
 <p>点进去是详情页，CPU 和内存的曲线、磁盘使用、I/O、网络流量都有，右上角能切1小时、12小时、24小时这些时间段。昨晚三点卡的那次，就是在这里看到内存曲线在三点整顶到头，顺着时间去翻那个点的日志，一下就定位到了。</p>
 <figure>
-  <a href="../images/beszel/img-detail.webp" aria-label="查看大图：详情页看曲线定位问题时间点">
-    <img src="../images/beszel/img-detail.webp" alt="详情页看曲线定位问题时间点" width="1200" height="298" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-detail.webp" aria-label="查看大图：详情页看曲线定位问题时间点">
+    <img src="/images/beszel/img-detail.webp" alt="详情页看曲线定位问题时间点" width="1200" height="298" loading="lazy" decoding="async">
   </a>
   <figcaption>详情页看曲线定位问题时间点</figcaption>
 </figure>
 <p>有个细节我挺喜欢：它还能看 Docker 容器的资源占用，顶部有容器入口，哪个容器在吃 CPU 不用再 docker stats 一行行对。温度、电池、Wi-Fi 这些是给树莓派和笔记本准备的，云服务器上没有就空着，不用管。</p>
-<h2>告警和反代，别裸奔</h2>
+<h2 id="alerts-proxy">告警和反代，别裸奔</h2>
 <p>光看图还得人盯着，告警得配上。在系统列表里点铃铛图标可以给每台机器建告警规则，比如 CPU 超过90%持续几分钟、内存超过85%、磁盘超过80%、机器离线，触发了就发通知。通知方式在设置里配，支持邮件和 Webhook 推送，Webhook 走的是 Shoutrrr，常见的推送服务基本都能接，我接的是手机上的推送，半夜机器离线手机会响，这个确实救过我一次。</p>
 <figure>
-  <a href="../images/beszel/img-notify.webp" aria-label="查看大图：通知设置，邮件和 Webhook 都能配">
-    <img src="../images/beszel/img-notify.webp" alt="通知设置，邮件和 Webhook 都能配" width="1200" height="613" loading="lazy" decoding="async">
+  <a href="/images/beszel/img-notify.webp" aria-label="查看大图：通知设置，邮件和 Webhook 都能配">
+    <img src="/images/beszel/img-notify.webp" alt="通知设置，邮件和 Webhook 都能配" width="1200" height="613" loading="lazy" decoding="async">
   </a>
   <figcaption>通知设置，邮件和 Webhook 都能配</figcaption>
 </figure>
-<p>还有静默时间，维护窗口提前设好，免得自己重启机器还被自己吵醒。</p>
-<p>最后说反代。18099直接挂公网是 HTTP，登录密码明文传输，长期用必须套 HTTPS。有域名的话用 Caddy 两行搞定，证书自动申请：</p>
+<p>我把 Hub 的 18099 端口放在 Caddy 后面，免得在公网用 HTTP 明文传登录密码。配置如下：</p>
 <pre tabindex="0"><code class="language-text">beszel.你的域名.cn {
     reverse_proxy 127.0.0.1:18099
 }
 </code></pre>
 <p>套完反代，安全组里把18099的公网放行关掉，只留443。Agent 的45876端口同理，只允许 Hub 的 IP 访问。没域名的就把18099的来源限制成你家宽带的 IP，至少别全网敞开。</p>
 <p>几个容易踩的坑顺手记一下。Agent 加不进来，先看端口通不通，十有八九是安全组没放行；公钥抄的时候别漏了 ssh-ed25519 这个前缀，整串都要；Hub 和 Agent 版本尽量保持一致，升级的时候两个一起升，Agent 有 update 命令能自升级。数据保留时长默认够用，磁盘小的机器可以在设置里调短一点。</p>
-<p>监控这东西早装早省心，等机器半夜挂了再想起来装，曲线里可没有昨晚的数据。</p>
+<p>还有个容易忘的设置是告警静默。给机器安排了凌晨重启，就把那几分钟也填到静默时间里。否则重启是自己约的，半夜把人叫醒的也是自己配的那条离线通知。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="next-post"><a href="/2" rel="next"><span>下一篇</span>用 1Panel 装 Halo，顺手配好每天的备份</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="1panel.html" rel="prev">宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

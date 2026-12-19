@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="按用途浏览半吊子运维的全部自托管教程。">
+  <title>文章归档 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="文章归档 · 半吊子运维">
+  <meta property="og:description" content="按用途浏览半吊子运维的全部自托管教程。">
+  <meta property="og:url" content="https://bdyw.tech/articles">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/articles">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" aria-current="page">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap page-main archive-main" id="main" tabindex="-1">
+    <header class="page-heading">
+      <h1>文章归档</h1>
+      <p>共 12 篇</p>
+    </header>
+    <div class="two-columns">
+      <div class="archive-groups">
+        <section class="archive-group" id="operations" aria-labelledby="operations-heading">
+          <header class="feed-heading">
+            <h2 id="operations-heading">服务器运维</h2>
+            <span class="entry-count">4 篇</span>
+          </header>
+          <ul class="entry-list" role="list">
+            <li>
+              <article class="entry operations">
+                <a class="entry-cover" href="/12" tabindex="-1" aria-label="把常用命令做成网页按钮：OliveTin 上手记">
+                  <img src="/images/olivetin/img-actions.png" alt="OliveTin 动作列表" width="1280" height="515" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#operations">服务器运维</a><time datetime="2026-12-18">2026.12.18</time></p>
+                  <h3><a href="/12">把常用命令做成网页按钮：OliveTin 上手记</a></h3>
+                  <p class="entry-summary">把巡检和备份命令做成网页按钮，给参数设白名单，删除旧备份前还得勾选确认。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Linux">Linux</a></li>
+                    <li><a data-topic href="/articles?q=%E8%87%AA%E5%8A%A8%E5%8C%96">自动化</a></li>
+                    <li><a data-topic href="/articles?q=%E5%A4%87%E4%BB%BD">备份</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry operations">
+                <a class="entry-cover" href="/8" tabindex="-1" aria-label="Gately 内网试跑：反代和 WAF 拦截记录">
+                  <img src="/images/gately/img-proxy.webp" alt="Gately 后台的反代规则列表" width="1200" height="670" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#operations">服务器运维</a><time datetime="2026-12-16">2026.12.16</time></p>
+                  <h3><a href="/8">Gately 内网试跑：反代和 WAF 拦截记录</a></h3>
+                  <p class="entry-summary">正式域名还没切过去。我先用内网域名跑通反代，再去后台对照拦截日志。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86">反向代理</a></li>
+                    <li><a data-topic href="/articles?q=HTTPS">HTTPS</a></li>
+                    <li><a data-topic href="/articles?q=WAF">WAF</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry operations">
+                <a class="entry-cover" href="/2" tabindex="-1" aria-label="用 1Panel 装 Halo，顺手配好每天的备份">
+                  <img src="/images/1panel/img-dash.webp" alt="1Panel 后台概览" width="1010" height="535" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#operations">服务器运维</a><time datetime="2026-12">2026.12</time></p>
+                  <h3><a href="/2">用 1Panel 装 Halo，顺手配好每天的备份</a></h3>
+                  <p class="entry-summary">装完面板，先记下随机端口和安全入口。应用目录每天凌晨备份一次，我留了七份。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Linux">Linux</a></li>
+                    <li><a data-topic href="/articles?q=%E7%AE%A1%E7%90%86%E9%9D%A2%E6%9D%BF">管理面板</a></li>
+                    <li><a data-topic href="/articles?q=%E5%A4%87%E4%BB%BD">备份</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry operations">
+                <a class="entry-cover" href="/1" tabindex="-1" aria-label="用 Beszel 查昨晚三点的卡顿">
+                  <img src="/images/beszel/img-notify.webp" alt="Beszel 的服务器告警通知设置" width="1200" height="613" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#operations">服务器运维</a><time datetime="2026-12">2026.12</time></p>
+                  <h3><a href="/1">用 Beszel 查昨晚三点的卡顿</a></h3>
+                  <p class="entry-summary">用 Beszel 记下 CPU 和内存曲线。Hub 收数据，Agent 采样，机器离线时手机也能收到通知。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=systemd">systemd</a></li>
+                    <li><a data-topic href="/articles?q=%E6%9C%8D%E5%8A%A1%E5%99%A8%E7%9B%91%E6%8E%A7">服务器监控</a></li>
+                    <li><a data-topic href="/articles?q=%E5%91%8A%E8%AD%A6">告警</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </section>
+        <section class="archive-group" id="automation" aria-labelledby="automation-heading">
+          <header class="feed-heading">
+            <h2 id="automation-heading">自动化与协作</h2>
+            <span class="entry-count">4 篇</span>
+          </header>
+          <ul class="entry-list" role="list">
+            <li>
+              <article class="entry automation">
+                <a class="entry-cover" href="/11" tabindex="-1" aria-label="脚本跑完没人告诉我：自托管 Gotify 收通知">
+                  <img src="/images/gotify/img-messages.png" alt="Gotify 消息列表" width="1440" height="815" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#automation">自动化与协作</a><time datetime="2026-12-18">2026.12.18</time></p>
+                  <h3><a href="/11">脚本跑完没人告诉我：自托管 Gotify 收通知</a></h3>
+                  <p class="entry-summary">用官方二进制跑起 Gotify，让备份脚本用一条 curl 发通知，还试了 token 填错会怎样。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=%E6%B6%88%E6%81%AF%E6%8E%A8%E9%80%81">消息推送</a></li>
+                    <li><a data-topic href="/articles?q=systemd">systemd</a></li>
+                    <li><a data-topic href="/articles?q=HTTPS">HTTPS</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry automation">
+                <a class="entry-cover" href="/10" tabindex="-1" aria-label="LangBot 扫不到本机模型，问题出在 NO_PROXY">
+                  <img src="/images/langbot/02-dashboard.png" alt="LangBot 仪表盘" width="1500" height="865" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#automation">自动化与协作</a><time datetime="2026-12-17">2026.12.17</time></p>
+                  <h3><a href="/10">LangBot 扫不到本机模型，问题出在 NO_PROXY</a></h3>
+                  <p class="entry-summary">用 pip 装好 4.12.3，点了几次「扫描模型」，本机的模拟服务连一条请求都没收到。最后查到了代理变量里的方括号。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=LLM">LLM</a></li>
+                    <li><a data-topic href="/articles?q=Docker%20Compose">Docker Compose</a></li>
+                    <li><a data-topic href="/articles?q=%E8%81%8A%E5%A4%A9%E6%9C%BA%E5%99%A8%E4%BA%BA">聊天机器人</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry automation">
+                <a class="entry-cover" href="/7" tabindex="-1" aria-label="changedetection.io 怎么只盯公告标题">
+                  <img src="/images/changedetection/img-home.webp" alt="changedetection.io 网页监控列表" width="1200" height="635" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#automation">自动化与协作</a><time datetime="2026-12-16">2026.12.16</time></p>
+                  <h3><a href="/7">changedetection.io 怎么只盯公告标题</a></h3>
+                  <p class="entry-summary">拿 Hacker News 试了两次，差异页就被点赞数和评论数刷满了。后来把监控范围缩到一小块，再用 ntfy 发通知。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Docker">Docker</a></li>
+                    <li><a data-topic href="/articles?q=%E7%BD%91%E9%A1%B5%E7%9B%91%E6%8E%A7">网页监控</a></li>
+                    <li><a data-topic href="/articles?q=%E9%80%9A%E7%9F%A5">通知</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry automation">
+                <a class="entry-cover" href="/5" tabindex="-1" aria-label="LibreDesk 的共享收件箱">
+                  <img src="/images/libredesk/img-inbox.webp" alt="LibreDesk 共享收件箱" width="1200" height="680" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#automation">自动化与协作</a><time datetime="2026-12-15">2026.12.15</time></p>
+                  <h3><a href="/5">LibreDesk 的共享收件箱</a></h3>
+                  <p class="entry-summary">接好 IMAP 和 SMTP，再把聊天窗口嵌进网站。邮件和网页留言进了同一个收件箱，轮班时也能看见谁还没回。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Docker%20Compose">Docker Compose</a></li>
+                    <li><a data-topic href="/articles?q=%E5%AE%A2%E6%9C%8D">客服</a></li>
+                    <li><a data-topic href="/articles?q=%E9%82%AE%E4%BB%B6">邮件</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </section>
+        <section class="archive-group" id="tools" aria-labelledby="tools-heading">
+          <header class="feed-heading">
+            <h2 id="tools-heading">日常工具</h2>
+            <span class="entry-count">4 篇</span>
+          </header>
+          <ul class="entry-list" role="list">
+            <li>
+              <article class="entry tools">
+                <a class="entry-cover" href="/9" tabindex="-1" aria-label="用 TREK 排了成都四天的行程，日期待定">
+                  <img src="/images/trek/img-dashboard.png" alt="TREK 首页上的成都四天行程卡片" width="1552" height="822" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#tools">日常工具</a><time datetime="2026-12-17">2026.12.17</time></p>
+                  <h3><a href="/9">用 TREK 排了成都四天的行程，日期待定</a></h3>
+                  <p class="entry-summary">拿 TREK 排行程，不填日期也能先标地点。记第一笔开销前，得把默认货币从欧元改成人民币。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=%E6%97%85%E8%A1%8C%E8%A7%84%E5%88%92">旅行规划</a></li>
+                    <li><a data-topic href="/articles?q=Docker">Docker</a></li>
+                    <li><a data-topic href="/articles?q=%E8%87%AA%E6%89%98%E7%AE%A1">自托管</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry tools">
+                <a class="entry-cover" href="/6" tabindex="-1" aria-label="用 BentoPDF 合并扫描件，文件会上传吗？">
+                  <img src="/images/bentopdf/img-home.webp" alt="BentoPDF 工具首页" width="1200" height="730" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#tools">日常工具</a><time datetime="2026-12-15">2026.12.15</time></p>
+                  <h3><a href="/6">用 BentoPDF 合并扫描件，文件会上传吗？</a></h3>
+                  <p class="entry-summary">合并两份扫描件时，我开着浏览器的网络面板。顺便记下为什么用局域网 IP 访问时，有些转换工具打不开。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Docker">Docker</a></li>
+                    <li><a data-topic href="/articles?q=PDF">PDF</a></li>
+                    <li><a data-topic href="/articles?q=%E9%9A%90%E7%A7%81">隐私</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry tools">
+                <a class="entry-cover" href="/4" tabindex="-1" aria-label="Pocket 关停后，我用 Readeck 存长文">
+                  <img src="/images/readeck/img-unread.webp" alt="Readeck 未读文章列表" width="1200" height="596" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#tools">日常工具</a><time datetime="2026-12-14">2026.12.14</time></p>
+                  <h3><a href="/4">Pocket 关停后，我用 Readeck 存长文</a></h3>
+                  <p class="entry-summary">手动贴了两天链接，还是装了浏览器扩展。再打开一篇读到一半的文章，划线和进度都在。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=systemd">systemd</a></li>
+                    <li><a data-topic href="/articles?q=%E7%A8%8D%E5%90%8E%E8%AF%BB">稍后读</a></li>
+                    <li><a data-topic href="/articles?q=%E4%B9%A6%E7%AD%BE">书签</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+            <li>
+              <article class="entry tools">
+                <a class="entry-cover" href="/3" tabindex="-1" aria-label="从文件传输助手搬到 Memos">
+                  <img src="/images/memos/img-home.webp" alt="Memos 备忘录时间线" width="1200" height="520" decoding="async" loading="lazy">
+                </a>
+                <div class="entry-text">
+                  <p class="entry-meta"><a href="/articles#tools">日常工具</a><time datetime="2026-12-14">2026.12.14</time></p>
+                  <h3><a href="/3">从文件传输助手搬到 Memos</a></h3>
+                  <p class="entry-summary">肠粉店搬走了，该记在哪个文件夹？我干脆把零碎的事放在一条时间线上，回头搜关键词。</p>
+                  <ul class="tags" aria-label="标签" role="list">
+                    <li><a data-topic href="/articles?q=Docker">Docker</a></li>
+                    <li><a data-topic href="/articles?q=%E5%A4%87%E5%BF%98%E5%BD%95">备忘录</a></li>
+                    <li><a data-topic href="/articles?q=HTTPS">HTTPS</a></li>
+                  </ul>
+                </div>
+              </article>
+            </li>
+          </ul>
+        </section>
+      </div>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏">
+      <div class="sidebar-body">
+        <section class="sidebar-profile">
+          <img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy">
+          <h2>半吊子运维</h2>
+          <p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p>
+        </section>
+        <section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section>
+        <section>
+          <h2><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#folder-open"></use></svg>文章分类</h2>
+      <ul class="category-list" role="list">
+        <li><a href="/articles#operations" class="operations"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#server"></use></svg>服务器运维<span>4</span></a></li>
+        <li><a href="/articles#automation" class="automation"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#workflow"></use></svg>自动化与协作<span>4</span></a></li>
+        <li><a href="/articles#tools" class="tools"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#box"></use></svg>日常工具<span>4</span></a></li>
+      </ul>
+    </section>
+    <section>
+      <h2><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#tag"></use></svg>常用标签</h2>
+      <div class="topic-list">
+        <a data-topic href="/articles?q=Docker">Docker</a>
+        <a data-topic href="/articles?q=Linux">Linux</a>
+        <a data-topic href="/articles?q=%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86">反向代理</a>
+        <a data-topic href="/articles?q=HTTPS">HTTPS</a>
+        <a data-topic href="/articles?q=LLM">LLM</a>
+        <a data-topic href="/articles?q=systemd">systemd</a>
+        <a data-topic href="/articles?q=%E7%BD%91%E9%A1%B5%E7%9B%91%E6%8E%A7">网页监控</a>
+        <a data-topic href="/articles?q=%E5%A4%87%E4%BB%BD">备份</a>
+        <a data-topic href="/articles?q=PDF">PDF</a>
+        <a data-topic href="/articles?q=%E6%97%85%E8%A1%8C%E8%A7%84%E5%88%92">旅行规划</a>
+      </div>
+        </section>
+        <aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>我有返佣；注册可用优惠码 <code>out</code>。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside>
+      </div>
+    </aside>
+    </div>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
+</body>
+</html>

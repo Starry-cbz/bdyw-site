@@ -3,30 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="把反向代理、证书和 DDNS 放进一个程序，先在内网跑通反代，再试了试 WAF 拦截。">
-  <title>一个程序顶掉反代、证书、DDNS 和 WAF，我把 Gately 搭起来试了 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="正式域名还没切过去。我先用内网域名跑通反代，再去后台对照拦截日志。">
+  <title>Gately 内网试跑：反代和 WAF 拦截记录 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="Gately 内网试跑：反代和 WAF 拦截记录 · 半吊子运维">
+  <meta property="og:description" content="正式域名还没切过去。我先用内网域名跑通反代，再去后台对照拦截日志。">
+  <meta property="og:url" content="https://bdyw.tech/8">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/8">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>一个程序顶掉反代、证书、DDNS 和 WAF，我把 Gately 搭起来试了</h1>
-        <time class="date" datetime="2026-12-16">2026 年 12 月 16 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#operations">服务器运维</a>
+        </nav>
+        <h1>Gately 内网试跑：反代和 WAF 拦截记录</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-16">2026 年 12 月 16 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>反向代理</li>
+            <li>HTTPS</li>
+            <li>WAF</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/gately.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/gately/img-home.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/gately/img-home.webp" alt="Gately 后台总览" width="1200" height="466" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">装起来不费事，改密这步别跳</a></li>
+            <li><a href="#reverse-proxy">加反代：我先拿内网域名练的手</a></li>
+            <li><a href="#waf">WAF 是真能拦，我拿注入串试了</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>家里和服务器上的小服务一多，入口这块就开始碎了：反代一个工具，证书续期一个脚本，宽带 IP 变了靠 DDNS 往回追，日志里天天有人扫 <code>/.env</code>，再单独挂个封禁。每个都不难，难的是它们各有各的配置、各有各的脾气，半年没动过再打开，连自己当初为什么这么写都想不起来。</p>
-<p>最近刷到 Gately，就是冲着把这堆东西收进一个程序来的。GitHub 上 wangwanjie/gately，近800星，12月14日刚发 v0.7.7，更新勤得有点夸张。Go 写的单二进制，自带 Web 后台，反向代理、自动 HTTPS、DDNS、NAT 穿透、WAF、fail2ban 式封禁全在里面，Apache-2.0，配置就是本地的 JSON 文件。说实话第一反应是「这也太全了，会不会每个都半成品」，所以干脆搭起来真跑一遍，下面是我刚搭好试的记录，还没到长期用的程度，结论也只到这一步。</p>
-<h2>装起来不费事，改密这步别跳</h2>
+<p>Gately 把这些入口收进了一个 Web 后台。它用 Go 写成，单个二进制文件就能跑，配置存在本地 JSON 文件里。反向代理、自动 HTTPS、DDNS、NAT 穿透、WAF 和 fail2ban 式封禁都有。项目在 GitHub 上叫 wangwanjie/gately，采用 Apache-2.0 许可。我拿 v0.7.7 试了两个最关心的问题：内网反代能不能跑通，WAF 拦截后能不能查到记录。</p>
+<h2 id="install">装起来不费事，改密这步别跳</h2>
 <p>两种装法。Docker 一行，官方给的是 host 网络，因为它要监听你配置的那些端口，<code>NET_ADMIN</code> 是让封禁能落到宿主机防火墙，不给也能跑，只是封禁只作用于它自己的服务：</p>
 <pre tabindex="0"><code class="language-bash">docker run -d --name gately --network host --cap-add NET_ADMIN \
   -v ./gately-data:/etc/gately \
@@ -42,55 +117,89 @@ tar xzf gately_v0.7.7_linux_amd64.tar.gz
 <p>长期跑别裸着挂终端，解压完在最终位置执行 <code>sudo ./gately service install</code>，它自己注册 systemd 服务、开机自启、崩了拉起。先手动跑起来确认没问题，再装服务也不迟。</p>
 <p>起来后浏览器打开 <code>http://服务器IP:16680</code>，初始账号 <code>admin</code>，密码 <code>gately.cn</code>。这里有个真实的小插曲：我登进去想先建 WAF 实例，直接被拦了，提示默认密码还在用、先改管理员密码才能做其他操作。改的时候还被拒了一次，因为新密码里带了 gately 这个词，它不让用产品名当密码的一部分。规矩是好规矩，就是我当时愣了一下。改完重新登录，后台长这样，CPU、内存、磁盘、网络和各模块状态一屏看完，版本号 v0.7.7 就挂在右上角：</p>
 <figure>
-  <a href="../images/gately/img-home.webp" aria-label="查看大图：Gately 后台总览">
-    <img src="../images/gately/img-home.webp" alt="Gately 后台总览" width="1200" height="466" loading="lazy" decoding="async">
+  <a href="/images/gately/img-home.webp" aria-label="查看大图：Gately 后台总览">
+    <img src="/images/gately/img-home.webp" alt="Gately 后台总览" width="1200" height="466" loading="lazy" decoding="async">
   </a>
   <figcaption>Gately 后台总览</figcaption>
 </figure>
 <p>顺带验一下服务本身活着，<code>/api/health</code> 返回 ok，后面反代通了再 curl 一次站点，200：</p>
 <figure>
-  <a href="../images/gately/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/gately/img-install.webp" alt="部署验证" width="1120" height="345" loading="lazy" decoding="async">
+  <a href="/images/gately/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/gately/img-install.webp" alt="部署验证" width="1120" height="345" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
-<h2>加反代：我先拿内网域名练的手</h2>
+<h2 id="reverse-proxy">加反代：我先拿内网域名练的手</h2>
 <p>Web 服务里是「监听 + 站点」的结构：一个监听占一个端口，下面挂多个按域名分发的站点，站点类型除了反代还有重定向、静态文件、固定文本。也有「快速建站」向导，填域名和后端地址三步走完，还能导入现有的 nginx 配置和 Nginx Proxy Manager 配置，老用户迁移不用一条条重敲，这点挺实在。</p>
 <p>我手头没有拿来演示的真实域名，就先用内网域名练手：监听开在8088，三个站点分别是监控面板、博客、笔记，域名写成 <code>monitor.home.lan</code> 这种形式，后端指向本机各自的端口。正式用的时候把监听换成443、域名换成自己解析过来的真域名，流程是一样的。加完长这样，每个站点请求数、开没开 WAF 一眼能看到，下面就是运行日志，刚才 curl 的记录都在：</p>
 <figure>
-  <a href="../images/gately/img-proxy.webp" aria-label="查看大图：反代规则列表">
-    <img src="../images/gately/img-proxy.webp" alt="反代规则列表" width="1200" height="670" loading="lazy" decoding="async">
+  <a href="/images/gately/img-proxy.webp" aria-label="查看大图：反代规则列表">
+    <img src="/images/gately/img-proxy.webp" alt="反代规则列表" width="1200" height="670" loading="lazy" decoding="async">
   </a>
   <figcaption>反代规则列表</figcaption>
 </figure>
 <p>几个细节值得一提。后端可以填多个做负载和故障切换，有健康检查；WebSocket 直接支持；每个站点能单独挂登录认证、IP 黑白名单、限流和缓存。改配置不断现有连接，这对入口程序挺重要，不然每次调规则都把正在传的文件掐了。</p>
 <p>HTTPS 在 SSL 证书页里配，ACME 自动签发续期，支持 DNS-01（能签泛域名，要给 DNS 服务商的 API 凭据）和 HTTP-01（不用凭据，但80端口得能从公网访问到）。我这次是 <code>.lan</code> 内网域名，公网证书签不了，这步没真签，只把页面和流程看了一遍——真域名下把证书任务建好、站点监听开 TLS，续期就是它自己的事了，不用再单独养 certbot 和续期钩子。</p>
 <p>DDNS 同理我没真配，家里宽带那种 IP 天天变的场景才是它的主场：支持30多家服务商，Cloudflare、阿里云、DNSPod 这些都有，IPv4、IPv6 都能同步，IP 来源可以走接口、网卡或者命令。没有公网 IPv4 的还有 STUN 打洞、frp、Cloudflare Tunnel、Tailscale 这些模块托管，功能表长得离谱，我只挑了自己用得上的看，剩下的没逐个验证。</p>
-<h2>WAF 是真能拦，我拿注入串试了</h2>
+<h2 id="waf">WAF 是真能拦，我拿注入串试了</h2>
 <p>WAF 页里建一个实例，默认就是 Coraza 加 OWASP CRS 核心规则集，模式选拦截，偏执等级 PL1，入站阈值5、出站4，然后在站点设置里把这个实例挂到监控面板和博客上。挂完我故意发了个带 SQL 注入串的请求过去，直接403，页面上已拦截1次、规则命中2条，日志里规则编号、命中内容写得清清楚楚：</p>
 <figure>
-  <a href="../images/gately/img-waf.webp" aria-label="查看大图：WAF 拦截记录">
-    <img src="../images/gately/img-waf.webp" alt="WAF 拦截记录" width="1200" height="688" loading="lazy" decoding="async">
+  <a href="/images/gately/img-waf.webp" aria-label="查看大图：WAF 拦截记录">
+    <img src="/images/gately/img-waf.webp" alt="WAF 拦截记录" width="1200" height="688" loading="lazy" decoding="async">
   </a>
   <figcaption>WAF 拦截记录</figcaption>
 </figure>
 <p>提醒一句，WAF 默认请求体检查上限12.5MB，挂网盘、WebDAV 这种大文件上传的站点要么调大、要么给上传路径跳过检查，不然传个大文件被自己人拦了，还得回头查日志才明白。另外入侵防护那块是 fail2ban 的路子，读日志封 IP、诱饵端口抓扫描，封禁能同步到 nftables 落内核；我这次没拿公网 IP 真封，Docker 部署记得给 <code>NET_ADMIN</code>，不然这层落不到宿主机防火墙上。</p>
 <p>备份倒是简单，配置全在配置目录里，就是一堆 JSON，Docker 版把 <code>./gately-data</code> 整个备份走，换机器拷过去就能起。后台里还有加密备份和配置历史，每次改动留旧版本、能一键回滚，改错了不用半夜翻终端。</p>
-<p>最后说取舍。只挂一两个站点、图省心，Caddy 三行配置自动 HTTPS 依然是最干净的；习惯图形界面只做反代，Nginx Proxy Manager 也够用，生态还成熟。Gately 的位置是另一头：服务多、家里宽带要 DDNS、还想顺手把 WAF 和封禁一起管了，它一个程序顶掉四五个工具的胶水活。代价也明摆着，还没到1.0，单人开发，更新快意味着变化也快，放在网络入口的东西要勤跟版本，后台端口别直接暴露公网，改密、开两步验证、能只允许局域网访问就只允许局域网。我先让它在内网跑着观察一阵，稳了再把正式域名切过来。</p>
+<p>只给一两个站点做反代，我还是习惯改 Caddyfile。Gately 吸引我的是能在同一个后台查反代规则和拦截记录，以后家里宽带的 DDNS 也可以放进来。</p>
+<p>正式域名先不切。内网这条规则已经能转发请求，拦截也有记录。要是把网盘接进来，我还得试一次超过 12.5 MB 的上传。管理端口只留给内网，管理员密码和两步验证也得先设好。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/7" rel="prev"><span>上一篇</span>changedetection.io 怎么只盯公告标题</a></li>
+            <li class="next-post"><a href="/9" rel="next"><span>下一篇</span>用 TREK 排了成都四天的行程，日期待定</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>下一篇</span>
-          <a href="changedetection.html" rel="next">不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

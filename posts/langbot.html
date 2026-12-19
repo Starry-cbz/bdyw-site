@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用 pip 装好 4.12.3，点了几次「扫描模型」，本机的模拟服务连一条请求都没收到。最后查到了代理变量里的方括号。">
+  <title>LangBot 扫不到本机模型，问题出在 NO_PROXY · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="LangBot 扫不到本机模型，问题出在 NO_PROXY · 半吊子运维">
+  <meta property="og:description" content="用 pip 装好 4.12.3，点了几次「扫描模型」，本机的模拟服务连一条请求都没收到。最后查到了代理变量里的方括号。">
+  <meta property="og:url" content="https://bdyw.tech/10">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/10">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#automation">自动化与协作</a>
+        </nav>
+        <h1>LangBot 扫不到本机模型，问题出在 NO_PROXY</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-17">2026 年 12 月 17 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>LLM</li>
+            <li>Docker Compose</li>
+            <li>聊天机器人</li>
+          </ul>
+        </div>
+      </header>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/langbot/02-dashboard.png" aria-label="查看封面大图"><img class="post-cover post-cover-wide" src="/images/langbot/02-dashboard.png" alt="LangBot 仪表盘" width="1500" height="865" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#先想清楚要不要上它">先想清楚要不要上它</a></li>
+            <li><a href="#docker-compose-部署-推荐这样装">Docker Compose 部署（推荐这样装）</a></li>
+            <li><a href="#我这次实际跑的-pip-方式">我这次实际跑的：pip 方式</a></li>
+            <li><a href="#进后台先看一眼">进后台先看一眼</a></li>
+            <li><a href="#配模型-我用本地假端点测通的">配模型：我用本地假端点测通的</a></li>
+            <li><a href="#插件和扩展-这次没装成">插件和扩展：这次没装成</a></li>
+            <li><a href="#接聊天平台这一步我没走完">接聊天平台这一步我没走完</a></li>
+            <li><a href="#反代和-https">反代和 HTTPS</a></li>
+            <li><a href="#数据-备份和升级">数据、备份和升级</a></li>
+            <li><a href="#几个容易翻车的地方">几个容易翻车的地方</a></li>
+            <li><a href="#最后说两句感受">测试停在了哪一步</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>想把大模型接到平时用的聊天软件里，每个平台都单独写一遍对接代码，光想想就头疼。LangBot 在中间做了这层对接：一头接 Telegram、Discord、Slack、飞书、钉钉、QQ、企业微信、LINE、Matrix 这些消息平台，另一头接 OpenAI、Claude、DeepSeek、Ollama 这类服务。机器人、处理器、知识库和插件都在 Web 后台管理。项目采用 Apache-2.0 许可，本文用的 v4.12.3 里，可视化工作流和定时任务还标着 Beta。</p>
+<p>这次用 pip 装了 4.12.3。为了看清后台发了什么请求，我在本机起了一个返回固定文本的 OpenAI 兼容服务。第一次点「扫描模型」，服务那头连一条请求都没收到。原因记在<a href="#配模型-我用本地假端点测通的">配模型</a>那一节。</p>
+<p>测试环境没有 Docker，下面的 Compose 命令和端口只对照官方仓库里的 <code>docker/docker-compose.yaml</code> 核过，没跑镜像。真实模型和聊天平台也没接。</p>
+<h2 id="先想清楚要不要上它">先想清楚要不要上它</h2>
+<p>我看中的是群里 @ 机器人就能提问，还能指定它查哪份知识库。光在网页里聊天的话，装这么多依赖有点费劲。pip 装了好几分钟，第一次启动又等了半分多钟才看到后台。</p>
+<p>另外有个概念得先分清，后台里分三层：机器人（Bot）负责接哪个平台，处理器（Processor）负责收到消息后怎么处理、调哪个模型，模型配置单独放。刚上手容易在这三层之间绕晕，记住「平台—处理器—模型」这条线就行。</p>
+<h2 id="docker-compose-部署-推荐这样装">Docker Compose 部署（推荐这样装）</h2>
+<p>官方给的路子是克隆仓库、用仓库自带的 Compose 文件。先装好 Docker 和 Compose 插件，再：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p /opt/langbot &amp;&amp; cd /opt/langbot
+git clone https://github.com/langbot-app/LangBot
+cd LangBot/docker
+docker compose --profile default up -d
+</code></pre>
+<p>官方文档特意提醒放在普通可写目录比如 <code>/opt</code>，别塞 <code>/root</code> 或 <code>/etc</code>，沙箱功能容易被安全规则挡住。<code>--profile default</code> 会带上 Box 沙箱运行时；只想先跑个最小版、不需要代码执行沙箱的话，可以不加 profile 只起核心和插件运行时，但记得在 <code>data/config.yaml</code> 里把 <code>box.enabled</code> 关掉，或者给核心服务加环境变量 <code>BOX__ENABLED=false</code>，两边状态对不上后台会一直报 Box 不可用。我 pip 版里没起 Box，仪表盘上「Box 运行时」那项就是红的，看着闹心但不影响聊天功能。</p>
+<p>Compose 文件里三个主要服务，镜像都是 <code>rockchin/langbot:latest</code>，靠启动命令区分角色：</p>
+<ul>
+  <li><code>langbot</code>：核心，Web 后台和 Webhook 回调走 5300 端口，2280–2285 是部分平台反向连接用的端口，数据挂在 <code>./data:/app/data</code>。</li>
+  <li><code>langbot_plugin_runtime</code>：插件运行时，5401 是插件调试口，8766 是可选的 Agent Runner 连接口，插件数据挂在 <code>./data/plugins</code> 和 <code>./data/plugin-runtime</code> 两个目录，第二个别漏，漏了重建容器后插件环境就没了。</li>
+  <li><code>langbot_box</code>：可选沙箱，挂 Docker 套接字 <code>/var/run/docker.sock</code> 来创建沙箱容器。挂套接字等于把宿主机 Docker 的控制权交出去，这事心里要有数，不需要代码执行就别开。</li>
+</ul>
+<p>国内拉 Docker Hub 慢的话，官方文档给了镜像源，把 Compose 里所有 <code>rockchin/langbot:latest</code> 换成 <code>docker.langbot.app/langbot-public/rockchin/langbot:latest</code>。注意是「所有」，三个服务漏一个就会拉到不同步的版本。</p>
+<p>不想手动改 Compose 的，官方还有一键脚本，装完会带一个 <code>lbctl</code> 命令管升级、日志和开机自启：</p>
+<pre tabindex="0"><code class="language-bash">curl -fsSL https://langbot.app/install.sh | bash
+# 想用 Docker 驱动：
+curl -fsSL https://langbot.app/install.sh | bash -s -- --driver docker
+</code></pre>
+<p>一键脚本省事是省事，但管道直接执行远程脚本这种事，自己先把脚本下载下来瞄一眼再跑，不差那一分钟。</p>
+<p>起来之后看状态和日志：</p>
+<pre tabindex="0"><code class="language-bash">docker compose --profile default ps
+docker compose --profile default logs -f langbot
+curl -s http://127.0.0.1:5300/healthz | head -c 120
+</code></pre>
+<p><code>/healthz</code> 返回 <code>{"code":0,"msg":"ok",...}</code> 就说明核心活着。浏览器打开 <code>http://服务器IP:5300</code>，第一次会跳初始化页，填邮箱和密码建管理员，这个账号就是最高权限，密码别随手填个弱的。初始化时还有个「通过 LangBot 账号初始化」的选项，那是绑官方云服务的，不想绑就走下面邮箱密码注册，完全不影响自托管使用。</p>
+<h2 id="我这次实际跑的-pip-方式">我这次实际跑的：pip 方式</h2>
+<p>没 Docker 的机器也能跑，PyPI 上有官方包。我是这么装的：</p>
+<pre tabindex="0"><code class="language-bash">python3 -m venv venv
+./venv/bin/pip install langbot==4.12.3
+mkdir app &amp;&amp; cd app
+../venv/bin/langbot
+</code></pre>
+<p>依赖是真多，LangChain、Chroma、各种平台 SDK 全塞进来了，网络一般的话这步要等挺久，中间断了重跑就行，pip 有缓存。启动后它会在当前目录生成 <code>data/config.yaml</code> 和 SQLite 数据库 <code>data/langbot.db</code>，日志里打 <code>Current Version: v4.12.3</code> 和后台地址，插件运行时会以子进程方式自己拉起来，不用单独开。第一次启动我这边大概 36 秒后台才可访问，健康检查先返回 000 别急着判死刑，多等一会儿。</p>
+<figure>
+  <a href="/images/langbot/01-terminal-verify.png" aria-label="查看大图：终端验证版本和健康检查">
+    <img src="/images/langbot/01-terminal-verify.png" alt="终端验证版本和健康检查" width="1400" height="705" loading="lazy" decoding="async">
+  </a>
+  <figcaption>终端验证版本和健康检查</figcaption>
+</figure>
+<p>pip 方式适合先试水，长期跑我还是建议 Docker，依赖隔离和升级都省心。真要 pip 长期跑，至少给它套个 systemd 服务，别靠终端挂着。</p>
+<h2 id="进后台先看一眼">进后台先看一眼</h2>
+<p>登录后先跳快速开始向导，让你选平台、配机器人、选 AI 引擎，不想现在配可以跳过，之后在账号菜单里能重新进。跳过后落到仪表盘，执行总数、成功率、Token 用量、活跃会话、系统状态都在这一页，刚装完全是 0，很正常。左边栏就是主要入口：机器人、处理器、知识库、扩展（插件/MCP/技能）、定时任务，模型配置在左下角。</p>
+<figure>
+  <a href="/images/langbot/02-dashboard.png" aria-label="查看大图：LangBot 仪表盘">
+    <img src="/images/langbot/02-dashboard.png" alt="LangBot 仪表盘" width="1500" height="865" loading="lazy" decoding="async">
+  </a>
+  <figcaption>LangBot 仪表盘</figcaption>
+</figure>
+<p>界面是中文的，翻译质量还行，偶尔有「电报」这种把 Telegram 直译过来的叫法，看懂就行。侧边栏搜索支持 Ctrl+K，这版新加的，东西多了之后应该挺实用。</p>
+<h2 id="配模型-我用本地假端点测通的">配模型：我用本地假端点测通的</h2>
+<p>点左下角「模型配置」，上面是官方云模型（要绑账号），下面「自定义提供商」才是自托管的主场。添加提供商，类型选 OpenAI，请求 URL 填你的接口地址，API Key 填你的密钥。接 DeepSeek、硅基流动这类 OpenAI 兼容服务也是这个入口，换 URL 和 Key 就行；Ollama 本地跑的填 <code>http://宿主机:11434/v1</code> 这一类地址。</p>
+<p>我这次没用真实 Key，本机 18099 端口起了一个假的 OpenAI 兼容服务，只实现了 <code>/v1/models</code> 和 <code>/v1/chat/completions</code> 两个接口，回复是写死的。提供商填 <code>http://127.0.0.1:18099/v1</code>，保存后点「扫描模型」，它真去调了我的 <code>/v1/models</code>，把 <code>demo-model</code> 扫了出来，勾上添加，再点模型旁边的「测试」，它发了一句 Hello 过去，我的假服务回了固定文本，界面上显示测试通过、耗时 1.0 秒。所以协议这一段是通的：扫描、添加、调用都没问题。真实模型的质量、流式输出、函数调用这些，我这次都没验证，别拿我的演示当结论。</p>
+<figure>
+  <a href="/images/langbot/03-model-provider.png" aria-label="查看大图：自定义提供商 LocalDemo">
+    <img src="/images/langbot/03-model-provider.png" alt="自定义提供商 LocalDemo" width="860" height="795" loading="lazy" decoding="async">
+  </a>
+  <figcaption>自定义提供商 LocalDemo</figcaption>
+</figure>
+<figure>
+  <a href="/images/langbot/05-model-test.png" aria-label="查看大图：模型测试通过">
+    <img src="/images/langbot/05-model-test.png" alt="模型测试通过" width="860" height="795" loading="lazy" decoding="async">
+  </a>
+  <figcaption>模型测试通过</figcaption>
+</figure>
+<p>这里踩了个坑值得记一下：一开始扫描一直失败，后台日志只给一句很笼统的报错。查了半天，发现是环境变量 <code>NO_PROXY</code> 写了带方括号的 IPv6 地址，httpx 解析不了直接抛错，请求根本没发出去。把 <code>NO_PROXY</code> 改成简单的 <code>127.0.0.1,localhost</code> 再重启就好了。你要是接本地 Ollama 时扫描失败、日志又看不出名堂，先检查代理相关的环境变量，这类问题在自托管软件里太常见了。</p>
+<h2 id="插件和扩展-这次没装成">插件和扩展：这次没装成</h2>
+<p>左边「添加扩展」里是插件、MCP、技能三类，可以搜市场里的插件也可以手动添加。我这次打开市场是空的，显示暂无插件，大概率是出网受限，市场列表没拉下来。所以插件的安装和实际效果我没验证到，文中就不吹了。能确认的只有插件运行时本身是起来的，仪表盘系统状态里「插件运行时」是绿的。</p>
+<figure>
+  <a href="/images/langbot/04-extensions.png" aria-label="查看大图：扩展页（市场列表没拉下来）">
+    <img src="/images/langbot/04-extensions.png" alt="扩展页（市场列表没拉下来）" width="1440" height="835" loading="lazy" decoding="async">
+  </a>
+  <figcaption>扩展页（市场列表没拉下来）</figcaption>
+</figure>
+<p>工作流和定时任务是 4.12 新加的 Beta 功能，定时任务在侧边栏能看到入口。这次我没深入搭工作流，只确认了入口存在。Beta 阶段的东西，拿来玩可以，重要业务别压在上面。</p>
+<h2 id="接聊天平台这一步我没走完">接聊天平台这一步我没走完</h2>
+<p>快速开始向导里平台列表挺全：个人微信、OneBot v11（接 QQ 兼容协议端）、钉钉、Discord、HTTP 通用接入、飞书、LINE、Slack、Telegram 都在。每个平台要的凭据不一样，Telegram 要 BotFather 给的 Token，飞书要自建应用，QQ 走 OneBot 还得另外跑协议端，这些我这次一个都没真接，所以不写具体步骤免得写错。只提醒两点：一是很多平台的回调需要公网能访问的 HTTPS 地址，纯内网部署有些平台接不进来，选平台前先看它走 Webhook 还是长连接；二是机器人接进群之前，先想好权限和触发方式，不然它在群里乱回消息，群友先把你骂了。</p>
+<h2 id="反代和-https">反代和 HTTPS</h2>
+<p>正式用别把 5300 直接裸奔在公网上，前面挂一层 Nginx 或 Caddy 做 HTTPS。Nginx 大概这样：</p>
+<pre tabindex="0"><code class="language-nginx">server {
+    listen 443 ssl;
+    server_name bot.example.com;
+    # ssl_certificate / ssl_certificate_key 按你的证书填
+
+    location / {
+        proxy_pass http://127.0.0.1:5300;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+</code></pre>
+<p>WebSocket 升级头别漏，后台有实时连接。反代之后，防火墙上 5300 就只对本机或内网开放；插件运行时的 5401、8766 这类口子更不该对公网开，官方 Compose 里默认是绑所有网卡的，自己改成 <code>127.0.0.1:5401:5401</code> 这种只绑本机，或者用防火墙拦掉。2280–2285 是给平台反向连接的，确实用到对应平台再放行。</p>
+<h2 id="数据-备份和升级">数据、备份和升级</h2>
+<p>数据基本都在 <code>data/</code> 目录里：<code>config.yaml</code>、SQLite 数据库、插件、知识库文件。备份就是停服务或至少保证写入不活跃时把整个 <code>data/</code> 打包：</p>
+<pre tabindex="0"><code class="language-bash">docker compose --profile default down
+tar czf langbot-data-$(date +%F).tar.gz data/
+docker compose --profile default up -d
+</code></pre>
+<p>升级前务必先备份，这不是客套话。4.12.0 和 4.12.1 都带数据库迁移，官方说明里明确写了回滚要靠升级前的备份，没有备份就回不去。升级动作本身简单：</p>
+<pre tabindex="0"><code class="language-bash">cd LangBot &amp;&amp; git pull &amp;&amp; cd docker
+docker compose --profile default pull
+docker compose --profile default up -d
+</code></pre>
+<p>想锁定版本就把镜像标签从 <code>latest</code> 改成具体版本号，比如 <code>rockchin/langbot:v4.12.3</code>，免得哪天自动拉到大版本更新、迁移完才发现不兼容。pip 方式升级就是 <code>pip install -U langbot</code>，同样先备份 <code>data/</code>。</p>
+<h2 id="几个容易翻车的地方">几个容易翻车的地方</h2>
+<ul>
+  <li>后台打不开先查 <code>/healthz</code> 和日志，第一次启动慢是正常的，容器健康检查的 start_period 给了 60 秒，说明官方也知道它起得慢。</li>
+  <li>模型扫描失败，先查 URL 末尾要不要带 <code>/v1</code>，再查代理环境变量，最后才怀疑 Key。我这次就是栽在代理变量上。</li>
+  <li>Box 运行时报红，要么把沙箱服务真起起来，要么把 <code>box.enabled</code> 关掉对齐状态，别让它一直红着，久了真出问题你也看不出来。</li>
+  <li>插件装完没生效，先确认插件运行时是绿的，再看插件自己的日志，这版后台里能看插件日志了。</li>
+  <li>管理员密码忘了，<code>data/config.yaml</code> 里有恢复相关的配置项，先看官方文档的恢复流程，别直接删数据库，删了机器人和模型配置全没。</li>
+</ul>
+<h2 id="最后说两句感受">测试停在了哪一步</h2>
+<p>到这里，后台已经能从本机服务拿到模型列表，也能收到那句写死的回复。至于把消息发进 Telegram 群以后能不能收到回答，得等接上平台再试。插件市场没加载出来，工作流也还没跑。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/9" rel="prev"><span>上一篇</span>用 TREK 排了成都四天的行程，日期待定</a></li>
+          </ul>
+        </nav>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
+</body>
+</html>

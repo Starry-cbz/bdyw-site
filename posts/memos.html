@@ -3,94 +3,196 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="搭个用标签和搜索找内容的备忘录，记下那些用不着单开一个文档的小事。">
-  <title>碎碎念别再发给文件传输助手了，Memos 部署记录 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="肠粉店搬走了，该记在哪个文件夹？我干脆把零碎的事放在一条时间线上，回头搜关键词。">
+  <title>从文件传输助手搬到 Memos · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="从文件传输助手搬到 Memos · 半吊子运维">
+  <meta property="og:description" content="肠粉店搬走了，该记在哪个文件夹？我干脆把零碎的事放在一条时间线上，回头搜关键词。">
+  <meta property="og:url" content="https://bdyw.tech/3">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/3">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>碎碎念别再发给文件传输助手了，Memos 部署记录</h1>
-        <time class="date" datetime="2026-12-14">2026 年 12 月 14 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>从文件传输助手搬到 Memos</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-14">2026 年 12 月 14 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Docker</li>
+            <li>备忘录</li>
+            <li>HTTPS</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/memos.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/memos/img-home.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/memos/img-home.webp" alt="Memos 备忘录时间线" width="1200" height="520" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">一条命令跑起来</a></li>
+            <li><a href="#usage">记起来是什么样</a></li>
+            <li><a href="#https">公网访问记得套 HTTPS</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>我的文件传输助手里全是这种东西：一个链接、一句没头没尾的话、半夜想到的点子。发的时候觉得回头会看，真要找的时候往上翻半天，翻到了也想不起来当时为什么发。</p>
-<p>后来换了 Memos，开源备忘录，像发微博一样一条一条记，数据存在自己的服务器上。先说清楚它不适合谁：它没有文件夹、没有多级目录，习惯把笔记分门别类的人会觉得乱，什么都堆在一条时间线里。但我记的本来就是碎片，肠粉店搬走了、键盘太吵这种事，为它建个文件夹纯属自找麻烦，写完点保存、回头靠标签和搜索捞，对我够了。</p>
-<p>我那台2核2G的机器上跑着好几个容器，Memos 是后来顺手加的一个，吃不了多少资源，1核1G的机器跑它都富余。</p>
-<h2>一条命令跑起来</h2>
+<p>换成 Memos 后，东西还是一条条往时间线上扔。肠粉店搬走了、键盘太吵，这些事该分进哪个文件夹，我也想不出来。好在 Memos 没有多级目录，记完顺手打个标签，忘了打还能搜原文。</p>
+<h2 id="install">一条命令跑起来</h2>
 <p>机器上已经有 Docker 的话，直接：</p>
 <pre tabindex="0"><code class="language-bash">docker run -d --name memos --restart unless-stopped -p 5230:5230 -v ~/.memos:/var/opt/memos neosmemo/memos:stable
 </code></pre>
 <p>还没装 Docker 的先 <code>curl -fsSL https://get.docker.com | bash</code>，装完再跑上面那条。镜像不大，拉取没等多久。跑起来之后探一下健康检查，返回 Service ready 就是活着的：</p>
 <figure>
-  <a href="../images/memos/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/memos/img-install.webp" alt="部署验证" width="1180" height="221" loading="lazy" decoding="async">
+  <a href="/images/memos/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/memos/img-install.webp" alt="部署验证" width="1180" height="221" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
 <p>浏览器打开 <code>http://你的服务器IP:5230</code>，第一次进来是初始化页面，建个管理员账号：</p>
 <figure class="narrow">
-  <a href="../images/memos/img-signup.webp" aria-label="查看大图：初始化实例">
-    <img src="../images/memos/img-signup.webp" alt="初始化实例" width="480" height="510" loading="lazy" decoding="async">
+  <a href="/images/memos/img-signup.webp" aria-label="查看大图：初始化实例">
+    <img src="/images/memos/img-signup.webp" alt="初始化实例" width="480" height="510" loading="lazy" decoding="async">
   </a>
   <figcaption>初始化实例</figcaption>
 </figure>
 <p>有个小坑提前说：初始化页面是中文的，建完账号进去界面会变成英文，别以为自己装错了版本。左下角点用户名，菜单里 Language 切回简体中文就行，我第一次对着英文界面找了半天设置入口。</p>
-<h2>记起来是什么样</h2>
+<h2 id="usage">记起来是什么样</h2>
 <p>输入框里直接写，句尾加 #标签 就能分类，左边点标签把同类全筛出来。每条默认仅自己可见，想公开再单独改。左边还有日历，哪天写了什么一目了然，记了一周多回头看，还挺有成就感：</p>
 <figure>
-  <a href="../images/memos/img-home.webp" aria-label="查看大图：时间线">
-    <img src="../images/memos/img-home.webp" alt="时间线" width="1200" height="520" loading="lazy" decoding="async">
+  <a href="/images/memos/img-home.webp" aria-label="查看大图：时间线">
+    <img src="/images/memos/img-home.webp" alt="时间线" width="1200" height="520" loading="lazy" decoding="async">
   </a>
   <figcaption>时间线</figcaption>
 </figure>
 <p>我现在记的都是这种：续费前记得拉数据、新键盘轴体太吵、楼下肠粉店搬了。没一条值得开个文档，但丢了又可惜，Memos 正好卡在这个位置。搜索是全文的，记得关键词就能捞，不用维护什么目录结构。</p>
 <p>手机上把页面添加到主屏幕，点开就是全屏，竖屏排版没毛病，跟 App 差不多，我现在就这么用：</p>
 <figure class="narrow">
-  <a href="../images/memos/img-mobile.webp" aria-label="查看大图：手机竖屏">
-    <img src="../images/memos/img-mobile.webp" alt="手机竖屏" width="500" height="775" loading="lazy" decoding="async">
+  <a href="/images/memos/img-mobile.webp" aria-label="查看大图：手机竖屏">
+    <img src="/images/memos/img-mobile.webp" alt="手机竖屏" width="500" height="775" loading="lazy" decoding="async">
   </a>
   <figcaption>手机竖屏</figcaption>
 </figure>
 <p>还有两个小功能我用得挺多。一个是置顶，重要的那条钉在最上面，比如我把「续费前拉数据」置顶了，打开就看见，省得靠记性。另一个是附件，截图、照片能直接拖进输入框，出去玩随手拍的菜单、拍的价目表，配一句话存下来，比相册里翻半天强。附件都存在数据目录里，备份的时候一起带走，不用单独操心。</p>
 <p>它也能建多个账号，家里人想用给开一个就行，各记各的，互不可见。我暂时就自己用，没开。</p>
-<h2>公网访问记得套 HTTPS</h2>
+<h2 id="https">公网访问记得套 HTTPS</h2>
 <p>上面是直接用 IP 加端口打开的，自己临时试试可以，长期用别这么挂。带账号的服务明文传密码，等于把钥匙挂门上。绑个域名，用 Caddy 反代一下：</p>
 <pre tabindex="0"><code>memo.你的域名 {
     reverse_proxy 127.0.0.1:5230
 }
 </code></pre>
 <p>证书自动签，配完就能 https 访问，手机上加到主屏幕的入口也换成域名，省得记端口。</p>
-<p>数据都在挂载的 <code>~/.memos</code> 目录里，一个 SQLite 文件加附件，我用了段时间也就十几兆。备份就是把目录拷走，我每周自动同步一份到本地，换机器拷过去接着用，记录一条不少。记笔记这种东西，数据不在自己手里，写得越多心里越没底，这也是我宁愿自己搭的原因。</p>
-<p>试用机到期会回收，真打算长期记，记得提前把数据拉下来，别等回收了才想起来。</p>
+<p>我每周同步一份 <code>~/.memos</code> 到本地。这个目录里除了 SQLite 数据库还有附件，用了一段时间，加起来也就十几兆。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/2" rel="prev"><span>上一篇</span>用 1Panel 装 Halo，顺手配好每天的备份</a></li>
+            <li class="next-post"><a href="/4" rel="next"><span>下一篇</span>Pocket 关停后，我用 Readeck 存长文</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="readeck.html" rel="prev">Pocket 关了之后，我把稍后读搬回了自己服务器</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="1panel.html" rel="next">宝塔太臃肿？1Panel 保姆级安装教程，从零到装好第一个应用</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

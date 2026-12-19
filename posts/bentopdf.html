@@ -3,66 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="部署 BentoPDF，在浏览器里合并和压缩 PDF，文件留在自己的设备上。">
-  <title>合同 PDF 不敢往在线网站传，我在自己服务器搭了 BentoPDF · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="合并两份扫描件时，我开着浏览器的网络面板。顺便记下为什么用局域网 IP 访问时，有些转换工具打不开。">
+  <title>用 BentoPDF 合并扫描件，文件会上传吗？ · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用 BentoPDF 合并扫描件，文件会上传吗？ · 半吊子运维">
+  <meta property="og:description" content="合并两份扫描件时，我开着浏览器的网络面板。顺便记下为什么用局域网 IP 访问时，有些转换工具打不开。">
+  <meta property="og:url" content="https://bdyw.tech/6">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/6">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>合同 PDF 不敢往在线网站传，我在自己服务器搭了 BentoPDF</h1>
-        <time class="date" datetime="2026-12-15">2026 年 12 月 15 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>用 BentoPDF 合并扫描件，文件会上传吗？</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-15">2026 年 12 月 15 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Docker</li>
+            <li>PDF</li>
+            <li>隐私</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/bentopdf.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/bentopdf/img-home.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/bentopdf/img-home.webp" alt="BentoPDF 工具首页" width="1200" height="730" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">部署：一行 Docker 就够</a></li>
+            <li><a href="#usage">实际用下来</a></li>
+            <li><a href="#https">挂个域名，走 HTTPS</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>合并两个 PDF、把扫描件压小一点、给文件加个水印，这种活一个月总要碰上几回。以前我都是随手搜个在线工具传上去，普通资料无所谓，碰到合同、身份证扫描件、带金额的报价单，手就停住了——文件传到别人服务器上处理完再下载，中间存多久、谁能看，页面上写得再好听我也不知道。</p>
-<p>BentoPDF 就是冲这个来的。它最近在 GitHub 上挺热，1万6千多星，12月还在热门榜上挂着。所有处理都在浏览器本地跑，服务器只负责把页面发给你，PDF 文件根本不上传。合并、拆分、压缩、加水印、OCR、图片转 PDF、编辑文本，50多个工具塞在一个页面里。我那台2核2G的机器上本来就跑着好几个小服务，再加它几乎没感觉，因为干活的是打开页面的那台电脑，服务器就是个发静态文件的。</p>
-<h2>部署：一行 Docker 就够</h2>
+<p>我选 BentoPDF，主要看中它能在浏览器里直接处理文件。合并、拆分、压缩、加水印、OCR、图片转 PDF、编辑文本，50 多个工具都在一个页面里。压缩一份大文件要等多久，主要看你打开网页的那台电脑。</p>
+<h2 id="install">部署：一行 Docker 就够</h2>
 <p>官方推荐自托管版镜像，注意别拉错，<code>bentopdf-simple</code> 是给自己部署用的，没有官网那套营销页面，功能一个不少：</p>
 <pre tabindex="0"><code class="language-bash">docker run -d --name bentopdf --restart unless-stopped -p 3000:8080 ghcr.io/alam00000/bentopdf-simple:latest
 </code></pre>
 <p>起来之后浏览器打开 <code>http://服务器IP:3000</code> 就能用，界面有中文，不用配数据库、不用建账号，连配置文件都没有。想确认容器活着，<code>docker ps | grep bentopdf</code> 看一眼，或者 curl 探一下返回200：</p>
 <figure>
-  <a href="../images/bentopdf/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/bentopdf/img-install.webp" alt="部署验证" width="1042" height="240" loading="lazy" decoding="async">
+  <a href="/images/bentopdf/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/bentopdf/img-install.webp" alt="部署验证" width="1042" height="240" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
 <p>不想用 Docker 也行，GitHub Release 里有现成的静态包 <code>dist-simple</code>，解压出来扔给 Nginx 或 Caddy 当静态站点托管，效果一样。我试的就是这个方式，解压完整个目录两百多兆，看着吓人，其实是把一堆 WASM 模块都打包进来了，加载的时候按需取，不会一打开就全下完。</p>
 <p>打开首页长这样，热门工具排在最前面，搜索框里敲「合并」「压缩」也能直接定位，Ctrl+K 唤起搜索：</p>
 <figure>
-  <a href="../images/bentopdf/img-home.webp" aria-label="查看大图：BentoPDF 首页">
-    <img src="../images/bentopdf/img-home.webp" alt="BentoPDF 首页" width="1200" height="730" loading="lazy" decoding="async">
+  <a href="/images/bentopdf/img-home.webp" aria-label="查看大图：BentoPDF 首页">
+    <img src="/images/bentopdf/img-home.webp" alt="BentoPDF 首页" width="1200" height="730" loading="lazy" decoding="async">
   </a>
   <figcaption>BentoPDF 首页</figcaption>
 </figure>
-<h2>实际用下来</h2>
+<h2 id="usage">实际用下来</h2>
 <p>合并是最常用的，几个 PDF 拖进去，顺序能调，书签会保留。我拿两份分开的扫描件试了下，合完页码顺序没乱，文件直接在本地生成下载，整个过程服务器那边没有任何上传记录——这点可以自己开浏览器开发者工具看网络请求，除了加载页面和模块，处理文件时没有往外发数据的请求，我就是这么确认的，比看宣传靠谱。</p>
 <figure>
-  <a href="../images/bentopdf/img-merge.webp" aria-label="查看大图：合并 PDF">
-    <img src="../images/bentopdf/img-merge.webp" alt="合并 PDF" width="1200" height="720" loading="lazy" decoding="async">
+  <a href="/images/bentopdf/img-merge.webp" aria-label="查看大图：合并 PDF">
+    <img src="/images/bentopdf/img-merge.webp" alt="合并 PDF" width="1200" height="720" loading="lazy" decoding="async">
   </a>
   <figcaption>合并 PDF</figcaption>
 </figure>
 <p>压缩也试了，扫描件那种体积大头在图片上的，压完能小一截；纯文字的 PDF 本来就小，压了也没什么变化，别指望它把1M的文件压到100K。页面上还有「压缩到1MB」「压缩到200KB」这种按目标体积压的，报名系统、投标系统那种卡文件大小的场景正好对症。</p>
 <figure>
-  <a href="../images/bentopdf/img-compress.webp" aria-label="查看大图：压缩 PDF">
-    <img src="../images/bentopdf/img-compress.webp" alt="压缩 PDF" width="1200" height="746" loading="lazy" decoding="async">
+  <a href="/images/bentopdf/img-compress.webp" aria-label="查看大图：压缩 PDF">
+    <img src="/images/bentopdf/img-compress.webp" alt="压缩 PDF" width="1200" height="746" loading="lazy" decoding="async">
   </a>
   <figcaption>压缩 PDF</figcaption>
 </figure>
 <p>编辑 PDF 文本这个功能我本来没抱希望，结果点段落就能改字，还能调整字体大小，改个日期、改个错别字够用了。当然复杂排版别指望，改完行距偶尔会飘，重要文件改完自己检查一遍。</p>
 <p>有几个工具要留意：Office 转 PDF 用的是 LibreOffice 的 WASM 版，需要 HTTPS 或者 localhost 才能跑，局域网 IP 直接打开会用不了，这不是部署错了，是浏览器对 SharedArrayBuffer 的限制。还有些高级功能默认从 CDN 加载模块，服务器在国内、访问 CDN 不顺的话，个别工具第一次打开会转圈等一会儿，加载完就好了。介意的话官方文档里有把模块自托管的配置，麻烦一点，我没折腾。</p>
-<h2>挂个域名，走 HTTPS</h2>
+<h2 id="https">挂个域名，走 HTTPS</h2>
 <p>长期用还是绑域名。Caddy 反代三行搞定，证书自动签：</p>
 <pre tabindex="0"><code>pdf.你的域名 {
     reverse_proxy 127.0.0.1:3000
@@ -70,25 +145,53 @@
 </code></pre>
 <p>Docker 那行命令把端口改成只监听本机 <code>-p 127.0.0.1:3000:8080</code>，外面只走 Caddy 的443。上面说的 Office 转换要 HTTPS，绑了域名正好一起解决。没有账号体系意味着谁知道地址谁能用，自己用就别把链接到处发，或者在 Caddy 层加个 basic_auth，我就是这么干的，家里人要用给个口令就行。</p>
 <p>备份这事它基本不用管，没有数据在服务器上，容器删了重拉一个就是全新的，顶多把 compose 或启动命令记下来。升级也简单，拉新镜像重建容器，静态包方式就重新解压覆盖。</p>
-<p>PDF 工具这种东西，搭一次能用很多年，文件不离手这点，值。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/5" rel="prev"><span>上一篇</span>LibreDesk 的共享收件箱</a></li>
+            <li class="next-post"><a href="/7" rel="next"><span>下一篇</span>changedetection.io 怎么只盯公告标题</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="changedetection.html" rel="prev">不想天天刷页面等更新，我搭了个 changedetection.io 替我盯着</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="libredesk.html" rel="next">客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

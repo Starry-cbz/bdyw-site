@@ -3,31 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用 Docker Compose 搭一个共享收件箱，把客服邮件和网页聊天收进同一个后台。">
-  <title>客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了 · 半吊子运维</title>
-  <link rel="stylesheet" href="../styles.css">
+  <meta name="description" content="接好 IMAP 和 SMTP，再把聊天窗口嵌进网站。邮件和网页留言进了同一个收件箱，轮班时也能看见谁还没回。">
+  <title>LibreDesk 的共享收件箱 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="LibreDesk 的共享收件箱 · 半吊子运维">
+  <meta property="og:description" content="接好 IMAP 和 SMTP，再把聊天窗口嵌进网站。邮件和网页留言进了同一个收件箱，轮班时也能看见谁还没回。">
+  <meta property="og:url" content="https://bdyw.tech/5">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/5">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="../index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="../index.html">首页</a>
-      <a href="../about.html">关于</a>
-    </nav>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
   </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <article class="post">
-      <header class="post-header">
-        <h1>客服消息散在邮箱和网页聊天里，LibreDesk 一个收件箱全收了</h1>
-        <time class="date" datetime="2026-12-15">2026 年 12 月 15 日</time>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#automation">自动化与协作</a>
+        </nav>
+        <h1>LibreDesk 的共享收件箱</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-15">2026 年 12 月 15 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>Docker Compose</li>
+            <li>客服</li>
+            <li>邮件</li>
+          </ul>
+        </div>
       </header>
-      <img class="post-cover" src="../images/covers/libredesk.webp" alt="" width="1200" height="800" decoding="async">
-      <div class="prose">
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/libredesk/img-inbox.webp" aria-label="查看封面大图"><img class="post-cover" src="/images/libredesk/img-inbox.webp" alt="LibreDesk 共享收件箱" width="1200" height="680" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#install">部署：Compose 三个容器</a></li>
+            <li><a href="#setup">进去之后先配这几样</a></li>
+            <li><a href="#proxy-backup">反代和备份</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
 <p>帮朋友看他那个小站的售后，消息来源乱得很：邮箱里有咨询，网站右下角聊天框有人留言，偶尔还有人从 WhatsApp 找过来。两个人轮着回，经常一个以为对方回了、另一个以为没回，晾着客户大半天。Intercom、Zendesk 那类 SaaS 按坐席收费，两个人用着都肉疼，而且客户对话全存在别人那。</p>
-<p>LibreDesk 是最近 GitHub 热门榜上冲得很猛的一个，12月14号那天一天涨了七百多星，现在五千星出头，最新版 v2.10.0 是12月初发的。它是开源自托管的客服台，邮箱、在线聊天、WhatsApp 三个渠道进同一个共享收件箱，单个二进制文件，后端 Go、前端 Vue。功能给得很全：团队分工、标签、宏（预置回复）、自动化规则、SLA 响应时限、满意度评价、帮助中心知识库，还有个能拿知识库回答在线聊天的 AI 助手。没有付费版阉割，自托管就是全部功能，这点对小团队很友好。</p>
-<p>先说清楚它不是零依赖：应用本身一个二进制，但要配 PostgreSQL 和 Redis。我那台2核2G的机器上本来就跑着好几个容器，Postgres 和 Redis 都是现成的，再加它一个正好。</p>
-<h2>部署：Compose 三个容器</h2>
+<p>LibreDesk 把邮件、在线聊天和 WhatsApp 消息放进同一个共享收件箱。轮到谁接手，打开会话就能看见之前聊到了哪儿。这里用的是 v2.10.0，后端用 Go，前端用 Vue。除了分派会话，还能给工单打标签、存常用回复、设响应时限，也能让 AI 助手从帮助中心的知识库里找答案。</p>
+<p>动手前先看依赖。LibreDesk 本身只有一个二进制文件，另外要配 PostgreSQL 和 Redis。我这边两样都有，直接沿用。</p>
+<h2 id="install">部署：Compose 三个容器</h2>
 <p>官方给了现成的 compose 文件，拉下来改配置就能跑：</p>
 <pre tabindex="0"><code class="language-bash">mkdir -p ~/docker/libredesk &amp;&amp; cd ~/docker/libredesk
 curl -LO https://github.com/abhinavxd/libredesk/raw/main/docker-compose.yml
@@ -40,36 +115,36 @@ docker exec -it libredesk_app ./libredesk --set-system-user-password
 </code></pre>
 <p>第二条是给系统管理员设密码，密码要求有点严，10位以上、大小写数字特殊字符都得有，设的时候想好记下来。三个容器都起来之后，浏览器打开 <code>http://服务器IP:9000</code>，用用户名 <code>System</code> 加刚设的密码登录：</p>
 <figure>
-  <a href="../images/libredesk/img-login.webp" aria-label="查看大图：登录页">
-    <img src="../images/libredesk/img-login.webp" alt="登录页" width="1200" height="690" loading="lazy" decoding="async">
+  <a href="/images/libredesk/img-login.webp" aria-label="查看大图：登录页">
+    <img src="/images/libredesk/img-login.webp" alt="登录页" width="1200" height="690" loading="lazy" decoding="async">
   </a>
   <figcaption>登录页</figcaption>
 </figure>
 <p>我自己装的时候有个小插曲，第一次 <code>--install</code> 建库直接报错，查了半天是数据库缺 <code>pg_trgm</code> 扩展——我图省事用了个精简版 Postgres 镜像。换回官方完整镜像就好了，正常用 compose 自带的数据库不会碰到这个。还有个顺序问题：二进制方式装的话，建库之后如果提示有待执行的升级，先跑 <code>./libredesk --upgrade</code> 再启动，不然服务起不来，日志里写得很明白，照做就行。</p>
 <figure>
-  <a href="../images/libredesk/img-install.webp" aria-label="查看大图：部署验证">
-    <img src="../images/libredesk/img-install.webp" alt="部署验证" width="942" height="262" loading="lazy" decoding="async">
+  <a href="/images/libredesk/img-install.webp" aria-label="查看大图：部署验证">
+    <img src="/images/libredesk/img-install.webp" alt="部署验证" width="942" height="262" loading="lazy" decoding="async">
   </a>
   <figcaption>部署验证</figcaption>
 </figure>
-<h2>进去之后先配这几样</h2>
+<h2 id="setup">进去之后先配这几样</h2>
 <p>登录进来是收件箱界面，左边渠道和视图，中间会话列表，右边会提示先建第一个收件箱。第一件事就是把邮箱接进来，设置里填 IMAP/SMTP，客户发到支持邮箱的邮件就自动变成会话，回复也是以邮件发回去，客户那边无感。网站在线聊天是给一段 JS 嵌入代码，贴到自己网站页面里，右下角就出现聊天窗，访客留言直接进收件箱。WhatsApp 要走 Meta 的 Cloud API，需要企业号和审核，我没接，暂时用不上。</p>
 <figure>
-  <a href="../images/libredesk/img-inbox.webp" aria-label="查看大图：收件箱">
-    <img src="../images/libredesk/img-inbox.webp" alt="收件箱" width="1200" height="680" loading="lazy" decoding="async">
+  <a href="/images/libredesk/img-inbox.webp" aria-label="查看大图：收件箱">
+    <img src="/images/libredesk/img-inbox.webp" alt="收件箱" width="1200" height="680" loading="lazy" decoding="async">
   </a>
   <figcaption>收件箱</figcaption>
 </figure>
 <p>宏这个功能对小团队最实用，退换货政策、发货时间这种天天重复的话存成宏，回复时一键插入，还能顺带打标签、改状态。自动化规则可以按关键词自动分配，比如标题带「退款」的直接分给负责售后的那个人，省得人工盯着分。SLA 我设了首次响应2小时，快超时会提醒，两个人轮班的时候不至于漏。</p>
 <figure>
-  <a href="../images/libredesk/img-settings.webp" aria-label="查看大图：后台设置">
-    <img src="../images/libredesk/img-settings.webp" alt="后台设置" width="760" height="760" loading="lazy" decoding="async">
+  <a href="/images/libredesk/img-settings.webp" aria-label="查看大图：后台设置">
+    <img src="/images/libredesk/img-settings.webp" alt="后台设置" width="760" height="760" loading="lazy" decoding="async">
   </a>
   <figcaption>后台设置</figcaption>
 </figure>
 <p>帮助中心是自带的，写几篇常见问题发布出去，客户自助查，AI 助手也能拿这些文章回答在线聊天，答不上来再转人工。我还没认真喂知识库，就写了两篇测试，回答得像模像样，但正式用之前得把内容核准，AI 瞎编政策这种事不能让它发生。</p>
 <p>界面目前是英文为主，客服后台自己人用倒没什么，介意的可以等社区翻译，项目在 Crowdin 上有翻译项目。权限分得细，能按动作给角色授权，招兼职客服的时候只给回复权限、不给设置权限，这点比共用一个邮箱账号强太多，离职了停用账号就行，不用改一圈密码。</p>
-<h2>反代和备份</h2>
+<h2 id="proxy-backup">反代和备份</h2>
 <p>正式用绑域名走 HTTPS，Caddy 反代到9000端口：</p>
 <pre tabindex="0"><code>support.你的域名 {
     reverse_proxy 127.0.0.1:9000
@@ -77,25 +152,53 @@ docker exec -it libredesk_app ./libredesk --set-system-user-password
 </code></pre>
 <p>compose 里把应用端口改成只绑本机 <code>127.0.0.1:9000:9000</code>，数据库和 Redis 千万别映射到公网。配置里 <code>disable_secure_cookies</code> 保持 false，走 HTTPS 才能正常登录，本地 http 测试时登不上多半是这个，临时改 true 能登，正式环境记得改回去。</p>
 <p>备份就是数据库加 uploads 目录，<code>docker compose exec db pg_dump</code> 导一份，连同上传附件一起同步走。升级前先备份，官方更新挺勤，v2.10 之后估计还会继续发，升级跑 <code>./libredesk --upgrade</code> 做迁移，别直接换镜像就完事。</p>
-<p>客服工具这种要长期存对话数据的东西，放在自己机器上，心里踏实。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/4" rel="prev"><span>上一篇</span>Pocket 关停后，我用 Readeck 存长文</a></li>
+            <li class="next-post"><a href="/6" rel="next"><span>下一篇</span>用 BentoPDF 合并扫描件，文件会上传吗？</a></li>
+          </ul>
+        </nav>
       </div>
-      <p class="hosting-note">我这些服务跑在雨云的机器上。新用户注册填优惠码 <code>out</code> 有优惠。<a href="https://www.rainyun.com/out_" rel="sponsored">雨云注册链接</a></p>
     </article>
-    <nav class="post-nav" aria-label="相邻文章">
-      <ul role="list">
-        <li>
-          <span>上一篇</span>
-          <a href="bentopdf.html" rel="prev">合同 PDF 不敢往在线网站传，我在自己服务器搭了 BentoPDF</a>
-        </li>
-        <li>
-          <span>下一篇</span>
-          <a href="readeck.html" rel="next">Pocket 关了之后，我把稍后读搬回了自己服务器</a>
-        </li>
-      </ul>
-      <p class="back-home"><a href="../index.html">返回首页</a></p>
-    </nav>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
-  <script src="../script.js" defer></script>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

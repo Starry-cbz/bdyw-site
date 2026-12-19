@@ -5,24 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="关于半吊子运维，以及为什么记下这些自托管笔记。">
   <title>关于 · 半吊子运维</title>
-  <link rel="stylesheet" href="./styles.css">
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="关于 · 半吊子运维">
+  <meta property="og:description" content="关于半吊子运维，以及为什么记下这些自托管笔记。">
+  <meta property="og:url" content="https://bdyw.tech/about">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/about">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="brand" href="./index.html">半吊子运维</a>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="./index.html">首页</a>
-      <a href="./about.html" aria-current="page">关于</a>
-    </nav>
-  </header>
-  <main class="wrap" id="main" tabindex="-1">
-    <h1>关于</h1>
-    <div class="prose">
-      <p>这里是半吊子运维。我用一台 2 核 2 G 的小机器跑着几个 Docker 容器。碰到用得顺手的服务，总想试试能不能搬到自己的服务器上。</p>
-      <p>这个博客记的是我怎么把它们跑起来的，哪里踩过坑，以及出问题时是怎么修的。过几个月自己回来重装，也好有个地方翻配置。</p>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles">文章归档</a>
+        <a href="/about" aria-current="page">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
     </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap page-main about-main page-with-sidebar" id="main" tabindex="-1">
+    <article>
+      <header class="page-heading"><img src="/images/site-icon.4418d226.png" width="64" height="64" alt=""><h1>关于半吊子运维</h1></header>
+      <div class="prose">
+        <p>你好，我是半吊子运维。</p>
+        <p>我喜欢把日常用的小工具搭起来自己管。存下来的网页、随手记的几句话，连同那些看了一半的长文，换台机器还能原样带走，我就挺高兴。</p>
+        <p>麻烦也出在换机器的时候。终端里翻得到当初敲过的命令，可谁还记得为什么改了端口？备份里有数据库，附件又放哪儿了？</p>
+        <p>所以我给下次重装的自己写了这些笔记。遇到报错，我会把那一行原文留下来。过几个月再搜，往往比我起的标题管用。</p>
+        <p>要是你也搜到了同一行报错，希望这回能少绕点路。</p>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏">
+      <div class="sidebar-body">
+        <section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。</p></section>
+        <section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles">文章归档</a><a href="/about" aria-current="page">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section>
+        <aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside>
+      </div>
+    </aside>
   </main>
-  <footer class="site-footer wrap">半吊子运维 · 自托管笔记</footer>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
 </body>
 </html>

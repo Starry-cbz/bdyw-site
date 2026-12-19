@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拿 TREK 排行程，不填日期也能先标地点。记第一笔开销前，得把默认货币从欧元改成人民币。">
+  <title>用 TREK 排了成都四天的行程，日期待定 · 半吊子运维</title>
+  <meta name="author" content="半吊子运维">
+  <meta name="theme-color" content="#f3f5f2">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="半吊子运维">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用 TREK 排了成都四天的行程，日期待定 · 半吊子运维">
+  <meta property="og:description" content="拿 TREK 排行程，不填日期也能先标地点。记第一笔开销前，得把默认货币从欧元改成人民币。">
+  <meta property="og:url" content="https://bdyw.tech/9">
+  <meta property="og:image" content="https://bdyw.tech/images/desk-avatar.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1024">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="半吊子运维的深夜书桌，台灯下的键盘和便签">
+  <link rel="canonical" href="https://bdyw.tech/9">
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.7c227295.png" sizes="180x180">
+  <style>
+    :root { color-scheme: light; background: #f3f5f2; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #151e20; }
+  </style>
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      const theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#151e20' : '#f3f5f2';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.e95cfcdc.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img class="brand-mark" src="/images/site-icon.4418d226.png" alt="" width="34" height="34"><span>半吊子运维</span></a>
+      <nav class="site-nav" aria-label="主导航">
+        <a href="/">首页</a>
+        <a href="/articles" class="nav-section">文章归档</a>
+        <a href="/about">关于</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="nav-tool sidebar-toggle" type="button" aria-label="打开站点侧栏" aria-haspopup="dialog" aria-controls="site-sidebar-drawer" aria-expanded="false" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg></button>
+        <button class="nav-tool search-toggle" type="button" title="搜索文章" aria-label="搜索文章" aria-haspopup="dialog" aria-controls="site-search" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#search"></use></svg><span>搜索</span></button>
+        <button class="nav-tool theme-toggle" type="button" aria-label="深色模式" aria-pressed="false" title="切换明暗主题" hidden>
+          <svg aria-hidden="true" class="icon theme-moon" width="20" height="20"><use href="/images/icons.svg#moon"></use></svg><svg aria-hidden="true" class="icon theme-sun" width="20" height="20"><use href="/images/icons.svg#sun"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <dialog class="search-dialog" id="site-search" aria-labelledby="search-heading">
+    <div class="search-panel">
+      <div class="search-header">
+        <label id="search-heading" for="search-query">搜索文章</label>
+        <button class="nav-tool search-close" type="button" aria-label="关闭搜索"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+      </div>
+      <input id="search-query" type="search" placeholder="标题、标签或正文关键词" spellcheck="false" autocomplete="off" autofocus>
+      <p class="search-status" role="status"></p>
+      <ol class="search-results"></ol>
+    </div>
+  </dialog>
+  <main class="wrap article-main page-with-sidebar" id="main" tabindex="-1">
+    <article class="two-columns article-layout">
+      <header class="article-header">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="/articles">文章归档</a>
+          <span aria-hidden="true">/</span>
+          <a href="/articles#tools">日常工具</a>
+        </nav>
+        <h1>用 TREK 排了成都四天的行程，日期待定</h1>
+        <div class="article-meta">
+          <time datetime="2026-12-17">2026 年 12 月 17 日</time>
+          <ul class="tags" aria-label="标签" role="list">
+            <li>旅行规划</li>
+            <li>Docker</li>
+            <li>自托管</li>
+          </ul>
+        </div>
+      </header>
+      <aside class="toc-rail">
+        <a class="cover-preview" href="/images/trek/img-dashboard.png" aria-label="查看封面大图"><img class="post-cover post-cover-wide" src="/images/trek/img-dashboard.png" alt="TREK 首页上的成都四天行程卡片" width="1552" height="822" decoding="async"></a>
+        <nav class="toc" aria-labelledby="toc-heading">
+          <h2 id="toc-heading"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录</h2>
+          <button type="button" class="toc-toggle" aria-expanded="false" aria-controls="chapters" hidden><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#list"></use></svg>文章目录<svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-down"></use></svg></button>
+          <ol id="chapters">
+            <li><a href="#部署就一个容器">部署就一个容器</a></li>
+            <li><a href="#拿成都四天练手">拿成都四天练手</a></li>
+            <li><a href="#上域名和-https">上域名和 HTTPS</a></li>
+            <li><a href="#备份和升级">备份和升级</a></li>
+            <li><a href="#刚上手的一点感受">刚上手的一点感受</a></li>
+          </ol>
+        </nav>
+      </aside>
+      <div class="article-content">
+        <div class="prose">
+<p>以前规划出去玩，行程基本散在三个地方：聊天记录里说过想去哪，备忘录里记了个酒店名，预算在脑子里大概估。真到了出发前一天，还得翻半天记录确认到底约了哪天。</p>
+<p>成都玩四天，日期还没定，想去的地方倒是攒了一串。我拿这趟行程试了试 TREK v5.3.0（GitHub 上的 liketrek/TREK）。每天去哪儿可以直接在地图上排，订票、住宿、费用分摊和打包清单都能记在同一趟旅行里，同行的人也能一起改。</p>
+<p>下面只写我用过的行程、费用和打包清单。多人协作、订票邮件导入、AI 助手和离线 PWA 还没试。</p>
+<h2 id="部署就一个容器">部署就一个容器</h2>
+<p>TREK 是单容器，镜像 <code>mauriceboe/trek</code>，容器里监听 3000 端口，数据默认存 SQLite，不用再配数据库。官方 README 给的快速启动是一条 <code>docker run</code>，但我习惯用 Compose，升级和改配置都好管。仓库里有现成的 <code>docker-compose.yml</code>，我按自己的习惯精简了一版，版本钉死在 5.3.0，免得哪天拉到大版本更新、数据库迁移了还不知道：</p>
+<pre tabindex="0"><code class="language-yaml">services:
+  trek:
+    image: mauriceboe/trek:5.3.0
+    container_name: trek
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - TZ=Asia/Shanghai
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - COOKIE_SECURE=false
+      - ADMIN_EMAIL=admin@trek.local
+      - ADMIN_PASSWORD=换成你自己的强密码
+      - DEFAULT_LANGUAGE=zh
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+</code></pre>
+<p>两个数据卷别省：<code>/app/data</code> 里是 SQLite 数据库和日志，<code>/app/uploads</code> 放上传的照片、文件、封面图。备份和迁移就靠这两个目录，后面再说。</p>
+<p><code>ENCRYPTION_KEY</code> 是用来加密它存的密钥类数据的，比如以后填的 API Key、双因素种子。自己生成一个，写进同目录的 <code>.env</code> 文件：</p>
+<pre tabindex="0"><code class="language-bash">mkdir -p ~/trek &amp;&amp; cd ~/trek
+echo "ENCRYPTION_KEY=$(openssl rand -hex 32)" &gt; .env
+docker compose up -d
+docker compose logs -f
+</code></pre>
+<p>这个 key 生成完就别再换了，换了之后之前加密存的东西解不开。<code>.env</code> 也别随手发到网上。</p>
+<p>还有个容易踩的坑是 <code>COOKIE_SECURE=false</code>。官方文档特意写了：只用 HTTP 的 IP 加端口访问时必须加上，不然浏览器会把登录 cookie 丢掉，表现就是密码明明对、点了登录又跳回登录页。等后面上了 HTTPS 反代，就把这一行删掉。</p>
+<p><code>ADMIN_EMAIL</code> 和 <code>ADMIN_PASSWORD</code> 只在第一次启动、还没有任何用户时生效，用来建管理员账号。不写也行，TREK 会自己建一个 <code>admin@trek.local</code> 并把随机密码打到容器日志里，<code>docker logs trek</code> 能看到。我图省事直接写了。提醒一句：第一次登录会强制改密码，所以这里写的只是个临时密码，改完之后 compose 里这一行留着也没用了，删掉更干净。</p>
+<p>启动后先别急着开浏览器，命令行验一下：</p>
+<pre tabindex="0"><code class="language-bash">curl -s http://127.0.0.1:3000/api/health
+# {"status":"ok"}
+</code></pre>
+<figure>
+  <a href="/images/trek/img-terminal.png" aria-label="查看大图：终端里验证健康检查接口返回 ok，数据目录里已经生成了 travel.db">
+    <img src="/images/trek/img-terminal.png" alt="终端里验证健康检查接口返回 ok，数据目录里已经生成了 travel.db" width="1310" height="464" loading="lazy" decoding="async">
+  </a>
+  <figcaption>终端里验证健康检查接口返回 ok，数据目录里已经生成了 travel.db</figcaption>
+</figure>
+<p>健康检查通了，<code>data</code> 目录里也生成了 <code>travel.db</code>，说明服务真起来了。然后浏览器打开 <code>http://服务器IP:3000</code>，就是登录页，右上角能切简体中文，我设了 <code>DEFAULT_LANGUAGE=zh</code>，进来默认就是中文。</p>
+<figure>
+  <a href="/images/trek/img-login.png" aria-label="查看大图：TREK 登录页，填管理员邮箱和临时密码">
+    <img src="/images/trek/img-login.png" alt="TREK 登录页，填管理员邮箱和临时密码" width="1600" height="836" loading="lazy" decoding="async">
+  </a>
+  <figcaption>TREK 登录页，填管理员邮箱和临时密码</figcaption>
+</figure>
+<p>登录后先让你改新密码，改完进首页，第一次还会弹一个 5.3.0 的更新说明，关掉就行。首页长这样，左边是旅行卡片，右边有货币换算、时区这些小组件。货币换算默认是欧元换美元，我没去改它，反正行程里能单独选人民币。</p>
+<h2 id="拿成都四天练手">拿成都四天练手</h2>
+<p>新建旅行时填名字、天数、货币。我建了个「成都慢慢逛四天」，没定日期就只填 4 天，货币记得从默认的 EUR 改成 CNY，不然记费用的时候全是欧元符号。描述里随手写了句「住春熙路附近，不赶景点，每天留半天喝茶吃火锅」，纯粹是给自己看的备忘。</p>
+<figure>
+  <a href="/images/trek/img-dashboard.png" aria-label="查看大图：首页上的成都四天行程卡片，已经标记了 3 个地点">
+    <img src="/images/trek/img-dashboard.png" alt="首页上的成都四天行程卡片，已经标记了 3 个地点" width="1552" height="822" loading="lazy" decoding="async">
+  </a>
+  <figcaption>首页上的成都四天行程卡片，已经标记了 3 个地点</figcaption>
+</figure>
+<p>进到行程里，左边是第 1 到第 4 天，右边是地点列表，中间一整块是地图。加地点不用自己填坐标，点「添加地点/活动」搜名字就行，搜「成都大熊猫繁育研究基地」直接出结果，点一下经纬度自动填好，还能顺手写备注，我写的是赶早去、门票提前约。宽窄巷子和武侯祠也是这么加的，然后分别排到第 1、2、3 天，第 4 天空着，留给睡懒觉和返程。</p>
+<figure>
+  <a href="/images/trek/img-trip-map.png" aria-label="查看大图：行程计划页：左边按天排地点，中间是成都地图，右边是地点列表">
+    <img src="/images/trek/img-trip-map.png" alt="行程计划页：左边按天排地点，中间是成都地图，右边是地点列表" width="1560" height="894" loading="lazy" decoding="async">
+  </a>
+  <figcaption>行程计划页：左边按天排地点，中间是成都地图，右边是地点列表</figcaption>
+</figure>
+<p>这里有个小插曲值得说：我搜「成都人民公园」的时候，第一个结果给的是「青羊区」，坐标也不对，我没仔细看就点了添加，后来发现不对又删掉重来。地点搜索走的是 OpenStreetMap 和它自己的地点索引，国内地点基本都能搜到，但结果列表一定要看一眼名字和大概位置再点，别无脑点第一个。</p>
+<p>地图底图是联网加载的，服务器和浏览器都得能出网，纯内网环境地图那块会是空白，这点部署前心里有数。</p>
+<p>费用页我记了三笔假装的预算：春熙路附近酒店三晚 960、熊猫基地门票两张 110、火锅预算 300，合计 1370，右边按分类画了条。加支出时分类默认是「餐饮」，酒店和门票我都是记完之后编辑改的分类，第一次用容易全记成吃饭。多人出行的话它能记谁付的、怎么分摊，我一个人测的，这部分没真测。</p>
+<figure>
+  <a href="/images/trek/img-costs.png" aria-label="查看大图：费用页三笔支出合计 1370 元，右边按住宿、餐饮、门票分类">
+    <img src="/images/trek/img-costs.png" alt="费用页三笔支出合计 1370 元，右边按住宿、餐饮、门票分类" width="1568" height="632" loading="lazy" decoding="async">
+  </a>
+  <figcaption>费用页三笔支出合计 1370 元，右边按住宿、餐饮、门票分类</figcaption>
+</figure>
+<p>打包清单就更简单了，建个「随身包」，把身份证、充电宝和数据线、肠胃药、折叠伞列进去，装好一样勾一样，右上角有已打包进度。吃火锅带肠胃药，这个我觉得是成都行程的刚需。</p>
+<figure>
+  <a href="/images/trek/img-packing.png" aria-label="查看大图：行李清单里的随身包，身份证已经勾上">
+    <img src="/images/trek/img-packing.png" alt="行李清单里的随身包，身份证已经勾上" width="820" height="456" loading="lazy" decoding="async">
+  </a>
+  <figcaption>行李清单里的随身包，身份证已经勾上</figcaption>
+</figure>
+<h2 id="上域名和-https">上域名和 HTTPS</h2>
+<p>IP 加端口只能算试用，真长期用还是挂个域名走 HTTPS。TREK 的实时同步走 WebSocket 的 <code>/ws</code> 路径，反代必须支持 WebSocket 升级，这点官方文档专门强调了。用 Caddy 最省事，一行就够，证书和 WebSocket 它都自动处理：</p>
+<pre tabindex="0"><code class="language-caddyfile">trek.example.com {
+    reverse_proxy localhost:3000
+}
+</code></pre>
+<p>用 Nginx 的话，<code>location /</code> 正常转发之外，还得单独给 <code>/ws</code> 加 <code>Upgrade</code> 和 <code>Connection "upgrade"</code> 两个头，并把 <code>proxy_read_timeout</code> 拉长。官方 README 里有完整的 Nginx 配置，照抄改域名和证书路径即可，我这里就不整段贴了。</p>
+<p>上了 HTTPS 之后记得两件事：一是把 compose 里的 <code>COOKIE_SECURE=false</code> 删掉，让 cookie 只走加密连接；二是把端口映射改成只绑本机，也就是 <code>"127.0.0.1:3000:3000"</code>，这样外面只能通过反代进来，3000 端口不直接暴露。</p>
+<h2 id="备份和升级">备份和升级</h2>
+<p>数据都在 <code>data</code> 和 <code>uploads</code> 两个目录里，冷备份就是停容器、打包这两个目录，再把 <code>.env</code> 里的 <code>ENCRYPTION_KEY</code> 一起存好，缺了它恢复出来的密钥类数据解不开。TREK 管理后台里也有自带的备份功能，我还没试，先用目录打包这种笨办法，至少心里有底。</p>
+<p>升级我习惯钉版本：先备份，然后把 compose 里镜像 tag 从 <code>5.3.0</code> 改成新版本，再 <code>docker compose pull &amp;&amp; docker compose up -d</code>。这个项目更新频率很高，几乎几天一个版本，大版本偶尔带数据库迁移，5.2.0 的说明里就写了首次启动会迁移数据库、升级前先备份。所以别用 <code>latest</code> 裸奔，钉着版本、挑个有空的时间手动升，稳当些。</p>
+<h2 id="刚上手的一点感受">刚上手的一点感受</h2>
+<p>最合我意的是建行程时可以先空着日期。哪天出发没想好，倒是已经确定每天要留半天喝茶吃火锅了。</p>
+        </div>
+        <aside class="hosting-card" aria-label="雨云推广">
+          <span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span>
+          <div class="hosting-copy">
+            <h2>雨云 · 推广</h2>
+            <p>注册或购买时填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p>
+          </div>
+          <div class="hosting-offer"><span>优惠码</span><code>out</code></div>
+          <a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a>
+        </aside>
+        <nav class="post-nav" aria-label="相邻文章">
+          <ul role="list">
+            <li class="prev-post"><a href="/8" rel="prev"><span>上一篇</span>Gately 内网试跑：反代和 WAF 拦截记录</a></li>
+            <li class="next-post"><a href="/10" rel="next"><span>下一篇</span>LangBot 扫不到本机模型，问题出在 NO_PROXY</a></li>
+          </ul>
+        </nav>
+      </div>
+    </article>
+    <aside class="sidebar site-sidebar" aria-label="站点侧栏"><div class="sidebar-body"><section class="sidebar-profile"><img class="sidebar-avatar" src="/images/desk-avatar.jpg" alt="" width="54" height="54" loading="lazy"><h2>半吊子运维</h2><p>记自托管工具、部署命令和那些下次还会遇到的报错。<a href="/about">关于这个博客</a></p></section><section class="sidebar-links"><h2>浏览</h2><nav class="sidebar-nav" aria-label="侧栏导航"><a href="/">首页</a><a href="/articles" aria-current="page">文章归档</a><a href="/about">关于</a></nav><button class="sidebar-search" type="button">搜索文章</button></section><section><h2>文章分类</h2><nav class="sidebar-nav" aria-label="文章分类"><a href="/articles#operations">服务器运维</a><a href="/articles#automation">自动化与协作</a><a href="/articles#tools">日常工具</a></nav></section><aside class="hosting-card sidebar-promo" aria-label="雨云推广"><span class="hosting-logo" aria-hidden="true"><img src="/images/rainyun.ico" alt="" width="32" height="32" loading="lazy"></span><div class="hosting-copy"><h2>雨云 · 推广</h2><p>填优惠码 <code>out</code> 有优惠，具体折扣以雨云页面为准；通过链接或优惠码购买，我会获得返佣。</p></div><a class="hosting-button" href="https://www.rainyun.com/out_" rel="sponsored">前往雨云 <span aria-hidden="true">↗</span></a></aside></div></aside>
+  </main>
+  <dialog class="sidebar sidebar-drawer" id="site-sidebar-drawer" aria-labelledby="sidebar-drawer-heading">
+    <div class="sidebar-drawer-header">
+      <span id="sidebar-drawer-heading">站点侧栏</span>
+      <button class="nav-tool sidebar-close" type="button" aria-label="关闭站点侧栏" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+  </dialog>
+  <dialog class="viewer" aria-label="查看截图">
+    <div class="viewer-bar">
+      <span class="viewer-count"></span>
+      <button type="button" data-action="zoom" title="放大截图" aria-label="放大截图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-in"></use></svg><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#zoom-out"></use></svg></button>
+      <a class="viewer-source" target="_blank" rel="noopener" title="打开原图" aria-label="打开原图"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#external-link"></use></svg></a>
+      <button type="button" data-action="close" title="关闭" aria-label="关闭" autofocus><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#x"></use></svg></button>
+    </div>
+    <div class="viewer-image"><img alt=""></div>
+    <div class="viewer-controls">
+      <button type="button" data-action="previous" title="上一张" aria-label="上一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-left"></use></svg></button>
+      <span class="viewer-caption" aria-live="polite"></span>
+      <button type="button" data-action="next" title="下一张" aria-label="下一张"><svg aria-hidden="true" class="icon " width="20" height="20"><use href="/images/icons.svg#chevron-right"></use></svg></button>
+    </div>
+  </dialog>
+  <footer class="site-footer wrap">
+    <p>半吊子运维 <span aria-hidden="true">·</span> 自托管笔记</p>
+    <nav aria-label="页脚导航">
+      <a href="/articles">文章归档</a>
+      <a href="/about">关于</a>
+    </nav>
+  </footer>
+  <script src="/script.5f6c37de.js" defer></script>
+</body>
+</html>
