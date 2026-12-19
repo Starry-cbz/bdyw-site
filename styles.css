@@ -228,6 +228,24 @@ time { font-variant-numeric: tabular-nums; }
 .prose p { margin: 0 0 18px; }
 .prose a:not(.text-link) { color: var(--link); text-underline-offset: 4px; text-decoration: underline; }
 .prose h2, .post-comments h2 { margin: 42px 0 17px; border-left: 4px solid var(--accent); padding-left: 12px; font-size: 23px; line-height: 1.4; }
+.comment-list { display: grid; gap: 12px; }
+.comment-list > li { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
+.comment-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; color: var(--muted); font-size: 14px; }
+.comment-meta strong { color: var(--ink); overflow-wrap: anywhere; }
+.comment-content { margin-top: 6px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.comment-status { color: var(--muted); font-size: 14px; }
+.comment-form { display: grid; gap: 12px; margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.comment-form label { display: grid; gap: 4px; font-weight: 650; }
+.comment-form :is(input, textarea) { width: 100%; min-width: 0; padding: 8px 12px; color: var(--ink); font: inherit; font-weight: 400; background: var(--sheet); border: 1px solid var(--line); border-radius: 6px; }
+.comment-form textarea { resize: vertical; }
+.comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.comment-actions button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--sheet); }
+.comment-actions button[type="submit"], .comment-actions button[data-action="approve"] { color: var(--link); background: var(--soft); font-weight: 650; }
+.comment-actions button:disabled { opacity: .6; cursor: wait; }
+.comment-list .comment-actions { margin-top: 10px; }
+.comment-admin { max-width: 740px; padding-block: 32px; }
+.comment-admin > .comment-actions, .comment-admin > .comment-status:not(:empty), .comment-admin h2 { margin-top: 16px; }
+.comment-admin h2 { margin-bottom: 10px; }
 .prose h3 { margin: 30px 0 12px; font-size: 19px; }
 .prose :is(ul,ol) { padding-left: 1.5em; }
 .prose li { margin-bottom: 6px; }

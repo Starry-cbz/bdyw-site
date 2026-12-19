@@ -83,43 +83,6 @@ const themeToggle = document.querySelector('.theme-toggle');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const themeColor = document.querySelector('meta[name="theme-color"]');
-const comments = document.querySelector('[data-post-comments]');
-
-function syncGiscusTheme(theme) {
-  const client = comments?.querySelector('script');
-  if (client) client.dataset.theme = theme;
-  const frame = comments?.querySelector('iframe.giscus-frame');
-  frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
-}
-
-function loadGiscus() {
-  if (!comments) return;
-
-  const client = document.createElement('script');
-  client.src = 'https://giscus.app/client.js';
-  Object.assign(client.dataset, {
-    repo: 'Starry-cbz/bdyw-site',
-    repoId: 'R_kgDOWVwfsQ',
-    category: 'Announcements',
-    categoryId: 'DIC_kwDOWVwfsc4DN0t6',
-    mapping: 'pathname',
-    strict: '0',
-    reactionsEnabled: '1',
-    emitMetadata: '0',
-    inputPosition: 'bottom',
-    theme: document.documentElement.dataset.theme,
-    lang: 'zh-CN',
-  });
-  client.setAttribute('loading', 'lazy');
-  client.crossOrigin = 'anonymous';
-  client.async = true;
-  comments.addEventListener('load', event => {
-    if (event.target.matches('iframe.giscus-frame')) {
-      syncGiscusTheme(document.documentElement.dataset.theme);
-    }
-  }, true);
-  comments.append(client);
-}
 
 function storedTheme() {
   try {
@@ -139,11 +102,9 @@ function applyTheme(theme) {
   themeColor.content = dark ? '#151e20' : '#f3f5f2';
   themeToggle.setAttribute('aria-pressed', String(dark));
   themeToggle.title = dark ? '切换到浅色模式' : '切换到深色模式';
-  syncGiscusTheme(theme);
 }
 
 applyTheme(themeOverride ?? fallbackTheme());
-loadGiscus();
 themeToggle.hidden = false;
 let fadeTimer;
 themeToggle.addEventListener('click', () => {
@@ -172,6 +133,81 @@ window.addEventListener('storage', event => {
     applyTheme(themeOverride ?? fallbackTheme());
   }
 });
+
+function initPostComments(section) {
+  const path = location.pathname.replace(/\/$/, '');
+  const list = section.querySelector('.comment-list');
+  const listStatus = section.querySelector('[data-comments-status]');
+  const form = section.querySelector('.comment-form');
+  const submitStatus = form.querySelector('[role="status"]');
+  const submitButton = form.querySelector('button');
+  if (!/^\/\d{1,3}$/.test(path)) {
+    listStatus.textContent = '请从文章归档打开此页面查看评论。';
+    return;
+  }
+
+  async function loadComments() {
+    listStatus.textContent = '正在加载评论…';
+    try {
+      const response = await fetch(`/api/comments?${new URLSearchParams({ path })}`);
+      if (!response.ok) throw new Error();
+      const { comments } = await response.json();
+      const format = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'short' });
+      const items = comments.map(comment => {
+        const item = document.createElement('li');
+        const meta = document.createElement('p');
+        const name = document.createElement('strong');
+        const time = document.createElement('time');
+        const content = document.createElement('p');
+        meta.className = 'comment-meta';
+        name.textContent = comment.nickname;
+        time.dateTime = comment.created_at;
+        time.textContent = format.format(new Date(comment.created_at));
+        content.className = 'comment-content';
+        content.textContent = comment.content;
+        meta.append(name, time);
+        item.append(meta, content);
+        return item;
+      });
+      list.replaceChildren(...items);
+      listStatus.textContent = items.length ? '' : '还没有评论，欢迎留言。';
+    } catch {
+      listStatus.textContent = '评论加载失败，请稍后刷新页面重试。';
+    }
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submitButton.disabled) return;
+    const fields = Object.fromEntries(new FormData(form));
+    submitButton.disabled = true;
+    submitStatus.textContent = '正在提交…';
+    try {
+      const response = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...fields, path }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        submitStatus.textContent = result.error ?? '评论提交失败，请稍后再试。';
+        return;
+      }
+      form.reset();
+      submitStatus.textContent = '已提交，审核通过后显示';
+    } catch {
+      submitStatus.textContent = '评论提交失败，请稍后再试。';
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
+  form.hidden = false;
+  void loadComments();
+}
+
+const postComments = document.querySelector('[data-post-comments]');
+if (postComments) initPostComments(postComments);
 
 const toc = document.querySelector('.toc');
 const tocToggle = document.querySelector('.toc-toggle');

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>评论审核 · 半吊子运维</title>
+  <link rel="icon" href="/favicon.ac4611a9.ico" sizes="16x16 32x32 48x48">
+  <script>
+    (() => {
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('bdyw-theme'); } catch {}
+      document.documentElement.dataset.theme = savedTheme === 'dark' || savedTheme === 'light'
+        ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main class="wrap comment-admin">
+    <h1>评论审核</h1>
+    <form class="comment-form" id="admin-login" method="post" hidden>
+      <label>管理密码
+        <input id="admin-password" type="password" autocomplete="current-password" required>
+      </label>
+      <div class="comment-actions"><button type="submit">登录</button></div>
+    </form>
+    <div class="comment-actions" id="admin-actions" hidden>
+      <button type="button" id="admin-refresh">刷新列表</button>
+      <button type="button" id="admin-logout">退出审核</button>
+    </div>
+    <p class="comment-status" id="admin-status" role="status"></p>
+    <section id="admin-queue" aria-labelledby="admin-queue-heading" hidden>
+      <h2 id="admin-queue-heading">待审核评论</h2>
+      <ul class="comment-list" role="list"></ul>
+    </section>
+    <noscript><p>请启用 JavaScript 以审核评论。</p></noscript>
+  </main>
+</body>
+</html>

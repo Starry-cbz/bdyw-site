@@ -32,6 +32,7 @@
     {"source": "/script.eb38e217.js", "destination": "/script.js"},
     {"source": "/articles", "destination": "/articles.html"},
     {"source": "/about", "destination": "/about.html"},
+    {"source": "/admin", "destination": "/admin.html"},
     {"source": "/1", "destination": "/posts/beszel.html"},
     {"source": "/2", "destination": "/posts/1panel.html"},
     {"source": "/3", "destination": "/posts/memos.html"},
